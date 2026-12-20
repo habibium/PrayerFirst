@@ -53,9 +53,10 @@ class CityLogicTest {
     )
     val saved = CityNames.toSavedLocations(cities, arabic)
     val country = CityNames.countryName("US", arabic)
-    assertEquals("بورتلاند، Oregon، $country", saved[0].name)
-    assertEquals("بورتلاند، Maine، $country", saved[1].name)
-    assertEquals("الرياض، ${CityNames.countryName("SA", arabic)}", saved[2].name)
+    fun iso(text: String) = "\u2068$text\u2069"
+    assertEquals("${iso("بورتلاند")}، ${iso("Oregon")}، ${iso(country)}", saved[0].name)
+    assertEquals("${iso("بورتلاند")}، ${iso("Maine")}، ${iso(country)}", saved[1].name)
+    assertEquals("${iso("الرياض")}، ${iso(CityNames.countryName("SA", arabic))}", saved[2].name)
     assertEquals("الرياض", saved[2].shortName)
     assertEquals(LocationSource.Manual, saved[2].source)
     assertEquals("UTC", saved[2].zoneId)

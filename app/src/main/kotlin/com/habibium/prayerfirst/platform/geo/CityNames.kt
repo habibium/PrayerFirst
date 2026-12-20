@@ -2,6 +2,7 @@ package com.habibium.prayerfirst.platform.geo
 
 import com.habibium.prayerfirst.data.LocationSource
 import com.habibium.prayerfirst.data.SavedLocation
+import com.habibium.prayerfirst.platform.bidiIsolated
 import java.util.IllformedLocaleException
 import java.util.Locale
 
@@ -25,7 +26,8 @@ internal object CityNames {
     val region = city.region
     if (withRegion && region != null && !region.startsWith(city.name) && region != country) parts += region
     if (country != local) parts += country
-    return parts.joinToString(if (locale.language == "ar") "، " else ", ")
+    // Arabic labels can mix scripts (Latin place names, English regions); isolate each part.
+    return if (locale.language == "ar") parts.joinToString("، ") { it.bidiIsolated() } else parts.joinToString(", ")
   }
 
   /**
