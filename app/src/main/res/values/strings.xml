@@ -95,6 +95,73 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+    <string name="settings_section_location">Location</string>
+    <string name="settings_location_current">Current location</string>
+    <string name="settings_location_none">No location set</string>
+    <string name="settings_use_current_location">Use current location</string>
+    <string name="settings_section_calculation">Calculation</string>
+    <string name="settings_method">Calculation method</string>
+    <string name="settings_asr">Asr time</string>
+    <string name="settings_high_latitude">High-latitude adjustment</string>
+    <string name="settings_high_latitude_body">How Fajr and Isha are estimated when twilight lasts all night.</string>
+    <string name="settings_adjustments">Manual adjustments</string>
+    <string name="settings_adjustments_none">No adjustments</string>
+    <plurals name="settings_adjustments_count">
+        <item quantity="one">%s prayer adjusted</item>
+        <item quantity="other">%s prayers adjusted</item>
+    </plurals>
+    <string name="settings_section_hijri">Hijri date</string>
+    <string name="settings_hijri_adjustment">Date adjustment</string>
+    <string name="settings_hijri_decrease">One day earlier</string>
+    <string name="settings_hijri_increase">One day later</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notifications_off">Notifications are off</string>
+    <string name="settings_notifications_off_summary">Tap to allow prayer time notifications</string>
+    <string name="settings_exact_alarms">Allow exact alarms</string>
+    <string name="settings_exact_alarms_summary">Needed for notifications to arrive right on time</string>
+    <string name="settings_pre_reminder">Reminder before prayer</string>
+    <string name="settings_pre_reminder_off">Off</string>
+    <string name="settings_pre_reminder_off_summary">No early reminder</string>
+    <plurals name="settings_pre_reminder_summary">
+        <item quantity="one">%s minute before each prayer</item>
+        <item quantity="other">%s minutes before each prayer</item>
+    </plurals>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_summary">Use colors from your wallpaper</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language">App language</string>
+    <string name="settings_section_about">About</string>
+
+    <!-- Manual adjustments -->
+    <string name="adjustments_body">Shift a prayer time by a few minutes to match your local mosque.</string>
+    <string name="adjustments_none">As calculated</string>
+    <plurals name="adjustments_minutes">
+        <item quantity="one">%s minute</item>
+        <item quantity="other">%s minutes</item>
+    </plurals>
+    <string name="adjustments_decrease">%1$s one minute earlier</string>
+    <string name="adjustments_increase">%1$s one minute later</string>
+
+    <!-- About -->
+    <string name="about_title">About PrayerFirst</string>
+    <string name="about_summary">Version, credits and licenses</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_section_credits">Credits</string>
+    <string name="about_prayer_times">Prayer times</string>
+    <string name="about_prayer_times_credit">Calculated with PrayTimes.org by Hamid Zarrabi-Zadeh, MIT License</string>
+    <string name="about_city_data">City data</string>
+    <string name="about_city_data_credit">City data: GeoNames (CC BY 4.0)</string>
+    <string name="about_section_licenses">Licenses</string>
+    <string name="about_font" translatable="false">Google Sans Flex</string>
+    <string name="about_font_license">SIL Open Font License 1.1</string>
+    <string name="about_icons" translatable="false">Material Symbols</string>
+    <string name="about_icons_license">Apache License 2.0</string>
+    <string name="about_view_source">View source</string>
 
     <!-- Qibla -->
     <string name="compass_north">N</string>
