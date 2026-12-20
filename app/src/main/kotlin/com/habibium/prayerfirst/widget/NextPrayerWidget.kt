@@ -23,9 +23,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class NextPrayerWidget : GlanceAppWidget() {
-  override val sizeMode = SizeMode.Responsive(setOf(Line, WideLine, Small, Wide, Medium, Large))
+  override val sizeMode = SizeMode.Responsive(setOf(Line, WideLine, Small, Compact, Wide, Medium, Tall, Split, Large, LargeWide))
 
-  override val previewSizeMode = SizeMode.Responsive(setOf(Medium, Large))
+  override val previewSizeMode = SizeMode.Responsive(setOf(Tall, Large))
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     val state = loadState(context, preview = false)
@@ -84,12 +84,17 @@ class NextPrayerWidget : GlanceAppWidget() {
   }
 
   companion object {
+    // Glance renders the closest size that fits, so each layout must fit its own minimum.
     val Line = DpSize(57.dp, 40.dp)
     val WideLine = DpSize(200.dp, 40.dp)
     val Small = DpSize(57.dp, 64.dp)
+    val Compact = DpSize(120.dp, 80.dp)
     val Wide = DpSize(240.dp, 64.dp)
-    val Medium = DpSize(130.dp, 120.dp)
-    val Large = DpSize(180.dp, 230.dp)
+    val Medium = DpSize(130.dp, 110.dp)
+    val Tall = DpSize(150.dp, 180.dp)
+    val Split = DpSize(260.dp, 120.dp)
+    val Large = DpSize(150.dp, 240.dp)
+    val LargeWide = DpSize(260.dp, 240.dp)
 
     private val PreviewLocation =
       SavedLocation("Makkah", 21.4266, 39.8256, "Asia/Riyadh", LocationSource.Manual)

@@ -1,6 +1,7 @@
 package com.habibium.prayerfirst.widget
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
@@ -41,14 +42,18 @@ internal fun NextPrayerContent(state: WidgetState) {
   if (launch != null) modifier = modifier.clickable(actionStartActivity(launch))
 
   val size = LocalSize.current
+  fun fits(min: DpSize) = size.width >= min.width && size.height >= min.height
   Box(modifier = modifier, contentAlignment = Alignment.Center) {
     when (state) {
       WidgetState.NoLocation -> NoLocation(compact = size.height < NextPrayerWidget.Medium.height)
       is WidgetState.Ready -> when {
-        size.height >= NextPrayerWidget.Large.height && size.width >= NextPrayerWidget.Large.width -> Large(state)
-        size.height >= NextPrayerWidget.Medium.height && size.width >= NextPrayerWidget.Medium.width -> Medium(state)
-        size.height >= NextPrayerWidget.Small.height && size.width >= NextPrayerWidget.Wide.width -> Wide(state)
-        size.height >= NextPrayerWidget.Small.height -> Small(state)
+        fits(NextPrayerWidget.Large) -> Large(state)
+        fits(NextPrayerWidget.Split) -> Split(state)
+        fits(NextPrayerWidget.Tall) -> Tall(state)
+        fits(NextPrayerWidget.Medium) -> Medium(state)
+        fits(NextPrayerWidget.Wide) -> Wide(state)
+        fits(NextPrayerWidget.Compact) -> Compact(state)
+        fits(NextPrayerWidget.Small) -> Small(state)
         else -> Line(state, withCountdown = size.width >= NextPrayerWidget.WideLine.width)
       }
     }
@@ -111,6 +116,17 @@ private fun Small(state: WidgetState.Ready) {
 }
 
 @Composable
+private fun Compact(state: WidgetState.Ready) {
+  Column(
+    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Hero(state, timeSize = 22, align = TextAlign.Center)
+  }
+}
+
+@Composable
 private fun Wide(state: WidgetState.Ready) {
   Row(
     modifier = GlanceModifier.fillMaxSize().padding(horizontal = 20.dp),
@@ -130,14 +146,68 @@ private fun Wide(state: WidgetState.Ready) {
 @Composable
 private fun Medium(state: WidgetState.Ready) {
   Column(
+    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Hero(state, timeSize = 24)
+    Spacer(GlanceModifier.height(6.dp))
+    Text(state.hijriDate, style = style(GlanceTheme.colors.onSurfaceVariant, 12), maxLines = 1)
+  }
+}
+
+/** Square 2x2: the next prayer on top, the ones after it in a tonal card below. */
+@Composable
+private fun Tall(state: WidgetState.Ready) {
+  Column(modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 12.dp)) {
+    Hero(state, timeSize = 30, modifier = GlanceModifier.padding(horizontal = 4.dp))
+    Spacer(GlanceModifier.defaultWeight())
+    Upcoming(state.upcoming.take(3))
+  }
+}
+
+/** Wide 3x2 and 4x2: the next prayer beside the ones after it. */
+@Composable
+private fun Split(state: WidgetState.Ready) {
+  Row(
     modifier = GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(state.nextName, style = style(GlanceTheme.colors.primary, 16, FontWeight.Medium), maxLines = 1)
-    Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, 30, FontWeight.Normal), maxLines = 1)
-    Text(state.countdown, style = style(GlanceTheme.colors.onSurfaceVariant, 14), maxLines = 1)
-    Spacer(GlanceModifier.defaultWeight())
-    Text(state.hijriDate, style = style(GlanceTheme.colors.onSurfaceVariant, 12), maxLines = 1)
+    Column(modifier = GlanceModifier.defaultWeight()) {
+      Hero(state, timeSize = 26)
+      Spacer(GlanceModifier.height(4.dp))
+      Text(state.hijriDate, style = style(GlanceTheme.colors.onSurfaceVariant, 12), maxLines = 1)
+    }
+    Spacer(GlanceModifier.width(12.dp))
+    Upcoming(state.upcoming, modifier = GlanceModifier.width(UpcomingWidth))
+  }
+}
+
+@Composable
+private fun Hero(state: WidgetState.Ready, timeSize: Int, modifier: GlanceModifier = GlanceModifier, align: TextAlign = TextAlign.Start) {
+  val horizontal = if (align == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start
+  Column(modifier = modifier, horizontalAlignment = horizontal) {
+    Text(state.nextName, style = style(GlanceTheme.colors.primary, 14, FontWeight.Medium, align), maxLines = 1)
+    Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, timeSize, align = align), maxLines = 1)
+    Text(state.countdown, style = style(GlanceTheme.colors.onSurfaceVariant, 13, align = align), maxLines = 1)
+  }
+}
+
+@Composable
+private fun Upcoming(rows: List<WidgetState.Row>, modifier: GlanceModifier = GlanceModifier.fillMaxWidth()) {
+  if (rows.isEmpty()) return
+  Column(
+    modifier = modifier
+      .background(GlanceTheme.colors.secondaryContainer)
+      .cornerRadius(16.dp)
+      .padding(horizontal = 10.dp, vertical = 4.dp),
+  ) {
+    for (row in rows) {
+      Row(modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(row.name, style = style(GlanceTheme.colors.onSecondaryContainer, 13), maxLines = 1)
+        Spacer(GlanceModifier.defaultWeight())
+        Text(row.time, style = style(GlanceTheme.colors.onSecondaryContainer, 13, FontWeight.Medium, TextAlign.End), maxLines = 1)
+      }
+    }
   }
 }
 
@@ -154,29 +224,28 @@ private fun Large(state: WidgetState.Ready) {
       }
       Text(subtitle, style = style(GlanceTheme.colors.onSurfaceVariant, 12), maxLines = 1)
     }
-    Spacer(GlanceModifier.height(8.dp))
+    Spacer(GlanceModifier.defaultWeight())
     for (row in state.rows) {
       PrayerRow(row, if (row.isNext) state.countdown else null)
     }
+    Spacer(GlanceModifier.defaultWeight())
   }
 }
 
 @Composable
 private fun PrayerRow(row: WidgetState.Row, countdown: String?) {
-  val background = if (row.isNext) GlanceTheme.colors.primaryContainer else null
   val content = if (row.isNext) GlanceTheme.colors.onPrimaryContainer else GlanceTheme.colors.onSurface
-  var modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp)
-  if (background != null) {
-    modifier = GlanceModifier.fillMaxWidth().background(background).cornerRadius(16.dp)
-      .padding(horizontal = 8.dp, vertical = 5.dp)
-  }
-  Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-    Text(row.name, style = style(content, 14, if (row.isNext) FontWeight.Medium else FontWeight.Normal), maxLines = 1)
-    if (countdown != null) {
-      Spacer(GlanceModifier.width(8.dp))
-      Text(countdown, style = style(GlanceTheme.colors.onPrimaryContainer, 12), maxLines = 1)
+  val weight = if (row.isNext) FontWeight.Medium else FontWeight.Normal
+  var modifier = GlanceModifier.fillMaxWidth()
+  if (row.isNext) modifier = modifier.background(GlanceTheme.colors.primaryContainer).cornerRadius(16.dp)
+  Row(modifier = modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+    // The countdown sits under the name so the row still fits a two-column-wide widget.
+    Column(modifier = GlanceModifier.defaultWeight()) {
+      Text(row.name, style = style(content, 14, weight), maxLines = 1)
+      if (countdown != null) Text(countdown, style = style(content, 12), maxLines = 1)
     }
-    Spacer(GlanceModifier.defaultWeight())
-    Text(row.time, style = style(content, 14, if (row.isNext) FontWeight.Medium else FontWeight.Normal), maxLines = 1)
+    Text(row.time, style = style(content, 14, weight, TextAlign.End), maxLines = 1)
   }
 }
+
+private val UpcomingWidth = 124.dp
