@@ -11,6 +11,7 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="prayer_midnight">Midnight</string>
+    <string name="prayer_midnight_detail">End of Isha</string>
     <string name="prayer_current">Current</string>
     <string name="prayer_notification_toggle">Notification for %1$s</string>
     <string name="time_unavailable">—</string>

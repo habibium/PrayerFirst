@@ -9,6 +9,7 @@
     <string name="prayer_maghrib">المغرب</string>
     <string name="prayer_isha">العشاء</string>
     <string name="prayer_midnight">منتصف الليل</string>
+    <string name="prayer_midnight_detail">نهاية وقت العشاء</string>
     <string name="prayer_current">الوقت الحالي</string>
     <string name="prayer_notification_toggle">إشعار %1$s</string>
     <string name="time_unavailable">—</string>
