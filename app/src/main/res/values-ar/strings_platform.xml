@@ -26,7 +26,7 @@
     <string name="notification_reminder_text">في %1$s</string>
 
     <string name="widget_name">الصلاة القادمة</string>
-    <string name="widget_description">وقت الصلاة القادمة، مع مواقيت اليوم والتاريخ الهجري في الأحجام الأكبر</string>
+    <string name="widget_description">وقت الصلاة القادمة والصلوات التي تليها، مع التاريخ الهجري حين تتسع المساحة</string>
     <string name="widget_no_location">حدّد موقعك</string>
     <string name="widget_no_location_hint">افتح PrayerFirst لاختيار مدينة</string>
     <string name="widget_next_now">الآن</string>

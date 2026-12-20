@@ -22,7 +22,7 @@
     <string name="notification_reminder_text">At %1$s</string>
 
     <string name="widget_name">Next prayer</string>
-    <string name="widget_description">The next prayer time, with today\'s times and the Hijri date when larger</string>
+    <string name="widget_description">The next prayer time and the prayers after it, with the Hijri date when there is room</string>
     <string name="widget_no_location">Set your location</string>
     <string name="widget_no_location_hint">Open PrayerFirst to choose a city</string>
     <string name="widget_next_now">now</string>
