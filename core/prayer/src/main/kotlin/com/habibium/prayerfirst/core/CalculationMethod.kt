@@ -58,4 +58,7 @@ enum class CalculationMethod(
     region = "Singapore, Malaysia, Indonesia",
     params = CalculationParams(fajr = 20.0, isha = Angle(18.0)),
   ),
+  ;
+
+  companion object
 }
