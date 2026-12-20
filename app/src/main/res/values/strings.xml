@@ -222,10 +222,6 @@
     <string name="method_makkah_region">Arabian Peninsula</string>
     <string name="method_karachi">University of Islamic Sciences, Karachi</string>
     <string name="method_karachi_region">Pakistan, Afghanistan, Bangladesh, India</string>
-    <string name="method_tehran">Institute of Geophysics, University of Tehran</string>
-    <string name="method_tehran_region">Iran, some of Afghanistan</string>
-    <string name="method_jafari">Shia Ithna-Ashari, Leva Institute, Qum</string>
-    <string name="method_jafari_region">Some Shia communities worldwide</string>
     <string name="method_france">Union des Organisations Islamiques de France</string>
     <string name="method_france_region">France</string>
     <string name="method_russia">Spiritual Administration of Muslims of Russia</string>
