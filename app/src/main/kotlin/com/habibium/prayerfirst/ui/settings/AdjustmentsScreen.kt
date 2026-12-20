@@ -31,7 +31,7 @@ val AdjustmentRange = -30..30
 @Composable
 fun AdjustmentsScreen(onBack: () -> Unit) {
   val container = LocalContext.current.appContainer
-  val viewModel = viewModel { SettingsViewModel(container.settingsRepository, container.locationService, container.reminderScheduler) }
+  val viewModel = viewModel { SettingsViewModel(container.settingsRepository, container.prayerRepository, container.locationService, container.reminderScheduler) }
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val settings = state?.settings ?: return
   AdjustmentsContent(

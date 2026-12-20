@@ -92,7 +92,7 @@ fun SettingsScreen(
 ) {
   val context = LocalContext.current
   val container = context.appContainer
-  val viewModel = viewModel { SettingsViewModel(container.settingsRepository, container.locationService, container.reminderScheduler) }
+  val viewModel = viewModel { SettingsViewModel(container.settingsRepository, container.prayerRepository, container.locationService, container.reminderScheduler) }
   val state by viewModel.uiState.collectAsStateWithLifecycle()
 
   var notificationsAllowed by remember { mutableStateOf(true) }

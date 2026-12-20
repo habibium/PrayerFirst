@@ -24,7 +24,7 @@ import com.habibium.prayerfirst.ui.preview.ScreenPreviews
 @Composable
 fun MethodPickerScreen(onBack: () -> Unit) {
   val container = LocalContext.current.appContainer
-  val viewModel = viewModel { SettingsViewModel(container.settingsRepository, container.locationService, container.reminderScheduler) }
+  val viewModel = viewModel { SettingsViewModel(container.settingsRepository, container.prayerRepository, container.locationService, container.reminderScheduler) }
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val settings = state?.settings ?: return
   MethodPickerContent(
