@@ -10,6 +10,8 @@ import java.time.ZoneId
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -34,5 +36,18 @@ class PrayerRepositoryTest {
     assertEquals(civil, repository.hijriDateAt(maghrib.minusSeconds(60), settings))
     assertEquals(next, repository.hijriDateAt(maghrib, settings))
     assertEquals(next, repository.hijriDateAt(date.atTime(23, 59).atZone(ZoneId.of("Asia/Dhaka")).toInstant(), settings))
+  }
+
+  @Test
+  fun hanafiAsrOnlyWhenBothAreShown() = runTest {
+    val repository = repository()
+    val both = settings.copy(asrMethod = AsrSetting.Both)
+    val standardAsr = checkNotNull(repository.timesFor(date, settings)?.get(Prayer.Asr))
+    val hanafiAsr = checkNotNull(repository.timesFor(date, settings.copy(asrMethod = AsrSetting.Hanafi))?.get(Prayer.Asr))
+    assertEquals(standardAsr, repository.timesFor(date, both)?.get(Prayer.Asr))
+    assertEquals(hanafiAsr, repository.hanafiAsrFor(date, both))
+    assertTrue(hanafiAsr.isAfter(standardAsr))
+    assertNull(repository.hanafiAsrFor(date, settings))
+    assertNull(repository.hanafiAsrFor(date, settings.copy(asrMethod = AsrSetting.Hanafi)))
   }
 }

@@ -1,5 +1,6 @@
 package com.habibium.prayerfirst.data
 
+import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.PrayTimes
@@ -28,6 +29,8 @@ data class DailySchedule(
   val date: LocalDate,
   val today: PrayerTimes,
   val tomorrow: PrayerTimes,
+  /** Today's Hanafi Asr, set only when the user shows both Asr times. */
+  val hanafiAsr: ZonedDateTime? = null,
 )
 
 class PrayerRepository(
@@ -38,6 +41,14 @@ class PrayerRepository(
   fun timesFor(date: LocalDate, settings: UserSettings): PrayerTimes? {
     val location = settings.location ?: return null
     return PrayTimes.compute(date, location.coordinates, location.zone, settings.calculationParams)
+  }
+
+  /** The Hanafi Asr for [date] when [settings] show both Asr times, otherwise null. */
+  fun hanafiAsrFor(date: LocalDate, settings: UserSettings): ZonedDateTime? {
+    if (settings.asrMethod != AsrSetting.Both) return null
+    val location = settings.location ?: return null
+    val params = settings.calculationParams.copy(asr = AsrMethod.Hanafi)
+    return PrayTimes.compute(date, location.coordinates, location.zone, params)[Prayer.Asr]
   }
 
   /** The Hijri date at [now]; with a location, the Islamic day turns over at that day's Maghrib. */
@@ -59,6 +70,7 @@ class PrayerRepository(
           date = date,
           today = checkNotNull(timesFor(date, settings)),
           tomorrow = checkNotNull(timesFor(date.plusDays(1), settings)),
+          hanafiAsr = hanafiAsrFor(date, settings),
         )
       }
     }
