@@ -53,6 +53,11 @@ class PrayTimesGoldenTest {
     }
     return CalculationMethod.valueOf(config["method"] as String).params.copy(
       asr = AsrMethod.valueOf(config["asr"] as String),
+      midnight = when (val midnight = config["midnight"] as String) {
+        "Standard" -> MidnightMode.Standard
+        "Jafari" -> MidnightMode.SunsetToFajr
+        else -> error("unknown midnight $midnight")
+      },
       highLatitudeRule = HighLatitudeRule.valueOf(config["highLats"] as String),
       dhuhrOffsetMinutes = config["dhuhr"] as Double,
       tuneMinutes = tune,

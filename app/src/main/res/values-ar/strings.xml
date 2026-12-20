@@ -245,10 +245,6 @@
     <string name="method_makkah_region">شبه الجزيرة العربية</string>
     <string name="method_karachi">جامعة العلوم الإسلامية، كراتشي</string>
     <string name="method_karachi_region">باكستان وأفغانستان وبنغلاديش والهند</string>
-    <string name="method_tehran">معهد الجيوفيزياء، جامعة طهران</string>
-    <string name="method_tehran_region">إيران وأجزاء من أفغانستان</string>
-    <string name="method_jafari">الشيعة الإثنا عشرية، مؤسسة ليفا، قم</string>
-    <string name="method_jafari_region">بعض المجتمعات الشيعية حول العالم</string>
     <string name="method_france">اتحاد المنظمات الإسلامية في فرنسا</string>
     <string name="method_france_region">فرنسا</string>
     <string name="method_russia">الإدارة الدينية لمسلمي روسيا</string>

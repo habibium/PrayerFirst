@@ -1,6 +1,8 @@
 package com.habibium.prayerfirst.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.Prayer
 import java.io.File
@@ -14,11 +16,11 @@ import org.junit.rules.TemporaryFolder
 class SettingsRepositoryTest {
   @get:Rule val tmp = TemporaryFolder()
 
-  private fun TestScope.repository() = SettingsRepository(
-    PreferenceDataStoreFactory.create(scope = backgroundScope) {
-      File(tmp.root, "settings.preferences_pb")
-    },
-  )
+  private fun TestScope.dataStore() = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+    File(tmp.root, "settings.preferences_pb")
+  }
+
+  private fun TestScope.repository() = SettingsRepository(dataStore())
 
   @Test
   fun defaultsWhenEmpty() = runTest {
@@ -49,5 +51,20 @@ class SettingsRepositoryTest {
     assertEquals(true, stored.isNotificationEnabled(Prayer.Isha))
     assertEquals(2, stored.hijriAdjustmentDays)
     assertEquals(ThemeMode.Dark, stored.themeMode)
+  }
+
+  @Test
+  fun removedCalculationMethodsFallBackToDefault() = runTest {
+    val dataStore = dataStore()
+    val repository = SettingsRepository(dataStore)
+    for (removed in listOf("Tehran", "Jafari")) {
+      dataStore.edit {
+        it[stringPreferencesKey("calculation_method")] = removed
+        it[stringPreferencesKey("asr_method")] = AsrSetting.Hanafi.name
+      }
+      val stored = repository.current()
+      assertEquals(UserSettings().calculationMethod, stored.calculationMethod)
+      assertEquals(AsrSetting.Hanafi, stored.asrMethod)
+    }
   }
 }

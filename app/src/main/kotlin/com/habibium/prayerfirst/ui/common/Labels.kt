@@ -49,8 +49,6 @@ val CalculationMethod.nameRes: Int
     CalculationMethod.Egypt -> R.string.method_egypt
     CalculationMethod.Makkah -> R.string.method_makkah
     CalculationMethod.Karachi -> R.string.method_karachi
-    CalculationMethod.Tehran -> R.string.method_tehran
-    CalculationMethod.Jafari -> R.string.method_jafari
     CalculationMethod.France -> R.string.method_france
     CalculationMethod.Russia -> R.string.method_russia
     CalculationMethod.Singapore -> R.string.method_singapore
@@ -64,8 +62,6 @@ val CalculationMethod.regionRes: Int
     CalculationMethod.Egypt -> R.string.method_egypt_region
     CalculationMethod.Makkah -> R.string.method_makkah_region
     CalculationMethod.Karachi -> R.string.method_karachi_region
-    CalculationMethod.Tehran -> R.string.method_tehran_region
-    CalculationMethod.Jafari -> R.string.method_jafari_region
     CalculationMethod.France -> R.string.method_france_region
     CalculationMethod.Russia -> R.string.method_russia_region
     CalculationMethod.Singapore -> R.string.method_singapore_region

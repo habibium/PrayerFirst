@@ -25,7 +25,6 @@ internal fun suggestedMethodFor(zoneId: String): CalculationMethod = when {
   zoneId in KarachiZones -> CalculationMethod.Karachi
   zoneId in SingaporeZones -> CalculationMethod.Singapore
   zoneId in RussiaZones -> CalculationMethod.Russia
-  zoneId == "Asia/Tehran" -> CalculationMethod.Tehran
   zoneId == "Europe/Paris" -> CalculationMethod.France
   zoneId in EgyptZones || zoneId.startsWith("Africa/") -> CalculationMethod.Egypt
   zoneId in SouthAmericaZones -> CalculationMethod.MWL

@@ -92,7 +92,7 @@ private class SolarCalculator(
   }
 
   // praytime.js also runs minute-based params through the high-latitude rule, where their NaN
-  // time sets `adjusted`; that only skews Jafari midnight, so minute params are skipped here.
+  // time sets `adjusted`; that only skews sunset-to-Fajr midnight, so minute params are skipped here.
   private fun adjustHighLats(t: DoubleArray, params: CalculationParams) {
     adjusted = false
     val rule = params.highLatitudeRule
@@ -133,7 +133,7 @@ private class SolarCalculator(
   private fun updateTimes(t: DoubleArray, params: CalculationParams) {
     (params.maghrib as? TwilightParam.Minutes)?.let { t[Maghrib] = t[Sunset] + it.minutes / 60 }
     (params.isha as? TwilightParam.Minutes)?.let { t[Isha] = t[Maghrib] + it.minutes / 60 }
-    if (params.midnight == MidnightMode.Jafari) {
+    if (params.midnight == MidnightMode.SunsetToFajr) {
       val fajr = if (adjusted) t[Fajr] + 24 else angleTime(params.fajr, 29.0, -1) + 24
       t[Midnight] = (t[Sunset] + fajr) / 2
     }
