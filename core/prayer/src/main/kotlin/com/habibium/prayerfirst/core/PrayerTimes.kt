@@ -13,9 +13,39 @@ data class PrayerTimes(
 ) {
   operator fun get(prayer: Prayer): ZonedDateTime? = times[prayer]?.atZone(zone)
 
-  /** The first obligatory prayer strictly after [instant] on this date, or null if none remain. */
-  fun next(after: Instant): Pair<Prayer, ZonedDateTime>? = TODO("engine agent")
+  /**
+   * The first obligatory prayer strictly after [after] on this date, or null if none remain
+   * (after Isha: look at the next date's times).
+   */
+  fun next(after: Instant): Pair<Prayer, ZonedDateTime>? {
+    var best: Prayer? = null
+    var bestTime: Instant? = null
+    for (prayer in Prayer.entries) {
+      if (!prayer.isObligatory) continue
+      val time = times[prayer] ?: continue
+      if (time > after && (bestTime == null || time < bestTime)) {
+        best = prayer
+        bestTime = time
+      }
+    }
+    return best?.let { it to bestTime!!.atZone(zone) }
+  }
 
-  /** The obligatory prayer whose time window contains [instant], or null before Fajr. */
-  fun current(at: Instant): Pair<Prayer, ZonedDateTime>? = TODO("engine agent")
+  /**
+   * The latest obligatory prayer that has started at [at]; its window lasts until the next one
+   * (Isha until the next date's Fajr). Null before this date's Fajr: the previous date's Isha is current.
+   */
+  fun current(at: Instant): Pair<Prayer, ZonedDateTime>? {
+    var best: Prayer? = null
+    var bestTime: Instant? = null
+    for (prayer in Prayer.entries) {
+      if (!prayer.isObligatory) continue
+      val time = times[prayer] ?: continue
+      if (time <= at && (bestTime == null || time > bestTime)) {
+        best = prayer
+        bestTime = time
+      }
+    }
+    return best?.let { it to bestTime!!.atZone(zone) }
+  }
 }
