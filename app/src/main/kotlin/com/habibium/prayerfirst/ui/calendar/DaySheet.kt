@@ -38,7 +38,7 @@ import com.habibium.prayerfirst.ui.common.labelRes
 import com.habibium.prayerfirst.ui.common.segmentedShapes
 import com.habibium.prayerfirst.ui.preview.PreviewData
 import com.habibium.prayerfirst.ui.preview.PreviewTheme
-import com.habibium.prayerfirst.ui.today.DisplayedPrayers
+import com.habibium.prayerfirst.ui.today.ScheduleRows
 import androidx.compose.material3.SegmentedListItem
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -86,7 +86,7 @@ fun DayDetailsContent(details: DayDetails, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     } else {
-      val rows = DisplayedPrayers
+      val rows = ScheduleRows
       SegmentedColumn {
         rows.forEachIndexed { index, prayer ->
           SegmentedListItem(
@@ -100,6 +100,11 @@ fun DayDetailsContent(details: DayDetails, modifier: Modifier = Modifier) {
               } else {
                 Text(text = time, style = MaterialTheme.typography.titleMedium)
               }
+            },
+            supportingContent = if (prayer == Prayer.Midnight) {
+              { Text(stringResource(R.string.prayer_midnight_detail)) }
+            } else {
+              null
             },
             modifier = Modifier.semantics(mergeDescendants = true) {},
           ) {
