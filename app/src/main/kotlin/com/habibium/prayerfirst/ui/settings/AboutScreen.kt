@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -139,10 +140,10 @@ fun AboutContent(version: String, onBack: () -> Unit) {
 
 @Composable
 private fun LicenseDialog(title: String, @RawRes license: Int, onOpenSource: () -> Unit, onDismiss: () -> Unit) {
-  val context = LocalContext.current
+  val resources = LocalResources.current
   val text by produceState("", license) {
     value = withContext(Dispatchers.IO) {
-      context.resources.openRawResource(license).bufferedReader().use { it.readText() }
+      resources.openRawResource(license).bufferedReader().use { it.readText() }
     }
   }
   AlertDialog(
