@@ -31,7 +31,7 @@ class MethodSuggestionTest {
     "Asia/Calcutta, Karachi",
     "Asia/Dhaka, Karachi",
     "Asia/Kabul, Karachi",
-    "Asia/Tehran, Tehran",
+    "Asia/Tehran, MWL",
     "Asia/Singapore, Singapore",
     "Asia/Kuala_Lumpur, Singapore",
     "Asia/Jakarta, Singapore",
