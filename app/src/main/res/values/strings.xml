@@ -95,4 +95,33 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
+
+    <!-- Qibla -->
+    <string name="compass_north">N</string>
+    <string name="compass_east">E</string>
+    <string name="compass_south">S</string>
+    <string name="compass_west">W</string>
+    <string name="qibla_degrees">%1$s°</string>
+    <string name="qibla_from_true_north">Qibla direction from true north</string>
+    <string name="qibla_distance">%1$s km to the Kaaba</string>
+    <string name="qibla_waiting">Hold your phone flat</string>
+    <string name="qibla_aligned">You\'re facing the Qibla</string>
+    <string name="qibla_turn_right">Turn right</string>
+    <string name="qibla_turn_left">Turn left</string>
+    <string name="qibla_calibrate_title">Compass needs calibration</string>
+    <string name="qibla_calibrate_body">Move your phone in a figure 8 a few times, away from metal and magnets.</string>
+    <string name="qibla_no_sensor">This device has no compass. Face %1$s clockwise from true north.</string>
+    <string name="qibla_no_location_body">The Qibla direction depends on where you are. Choose a city to get started.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_month_title">%1$s · %2$s %3$s</string>
+    <string name="calendar_gregorian_span">%1$s – %2$s</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_go_to_today">Today</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_this_month">This month</string>
+    <string name="calendar_no_events_month">No Islamic events this month</string>
+    <string name="calendar_upcoming">Upcoming</string>
+    <string name="calendar_day_no_location">Set a location to see prayer times for this day.</string>
 </resources>
