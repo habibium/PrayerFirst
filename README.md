@@ -12,12 +12,24 @@ Prayer times and Hijri calendar for Android, written in Kotlin with Jetpack Comp
 ```sh
 ./gradlew :app:assembleDebug      # debug APK in app/build/outputs/apk/debug
 ./gradlew test                    # JVM unit tests for all modules
-./gradlew :app:assembleRelease    # R8-minified release APK (debug-signed for now)
+./gradlew :app:assembleRelease    # R8-minified release APK, signed with the release key
 ./gradlew :app:lintDebug
 ./gradlew :app:generateReleaseBaselineProfile   # needs a connected API 33+ device or emulator
 ```
 
 The generated baseline and startup profiles are committed under `app/src/release/generated/baselineProfiles`. Regenerate them after changing startup or the main screens; the generator in `baselineprofile/` walks through onboarding with "Dhaka" when the app has no data.
+
+## Release signing
+
+Release builds are signed with the key named by these properties in `~/.gradle/gradle.properties` (never commit them):
+
+```properties
+PRAYERFIRST_KEYSTORE_FILE=/path/to/prayerfirst-release.jks
+PRAYERFIRST_KEY_ALIAS=prayerfirst
+PRAYERFIRST_KEYSTORE_PASSWORD=...
+```
+
+Without them the release build falls back to debug signing. Such an APK can't be installed over a copy signed with the release key. Bump `versionCode` in `app/build.gradle.kts` for every APK you hand out, so it installs as an update.
 
 ## Modules
 
