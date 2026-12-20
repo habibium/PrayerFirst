@@ -20,13 +20,27 @@ android {
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
+  // Credentials live in ~/.gradle/gradle.properties, never in the repo.
+  val releaseKeystore = providers.gradleProperty("PRAYERFIRST_KEYSTORE_FILE").orNull
+  signingConfigs {
+    if (releaseKeystore != null) {
+      create("release") {
+        storeFile = file(releaseKeystore)
+        storePassword = providers.gradleProperty("PRAYERFIRST_KEYSTORE_PASSWORD").get()
+        keyAlias = providers.gradleProperty("PRAYERFIRST_KEY_ALIAS").get()
+        keyPassword = storePassword
+      }
+    }
+  }
+
   buildTypes {
     release {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // TODO: replace with a real release signing config before publishing.
-      signingConfig = signingConfigs.getByName("debug")
+      // Without the key, release falls back to debug signing so builds still work elsewhere;
+      // such APKs can't update copies signed with the release key.
+      signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
     }
   }
 
