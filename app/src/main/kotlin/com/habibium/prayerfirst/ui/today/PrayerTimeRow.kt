@@ -4,6 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,14 +90,23 @@ fun PrayerTimeRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = name,
-        style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
-        color = content,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(1f, fill = false),
-      )
+      Column(Modifier.weight(1f, fill = false)) {
+        Text(
+          text = name,
+          style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
+          color = content,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        if (row.prayer == Prayer.Midnight) {
+          Text(
+            text = stringResource(R.string.prayer_midnight_detail),
+            style = MaterialTheme.typography.bodyMedium,
+            color = content.copy(alpha = 0.72f),
+            maxLines = 2,
+          )
+        }
+      }
       Spacer(Modifier.width(16.dp))
       if (row.hanafiAsr != null) {
         BothAsrTimes(
@@ -118,6 +129,11 @@ fun PrayerTimeRow(
       }
     }
     Spacer(Modifier.width(4.dp))
+    if (row.prayer == Prayer.Midnight) {
+      // Keeps the time aligned with the rows that have a notification toggle.
+      Spacer(Modifier.size(48.dp))
+      return@Row
+    }
     IconToggleButton(
       checked = row.notificationEnabled,
       onCheckedChange = { onNotificationChange(row.prayer, it) },
