@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
       }
 
       PrayerFirstTheme(darkTheme = darkTheme, dynamicColor = current.useDynamicColor) {
-        PrayerFirstApp()
+        PrayerFirstApp(onboardingComplete = current.onboardingComplete)
       }
     }
   }
