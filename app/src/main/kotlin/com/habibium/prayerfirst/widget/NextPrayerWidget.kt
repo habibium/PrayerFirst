@@ -52,7 +52,7 @@ class NextPrayerWidget : GlanceAppWidget() {
       }
       val location = checkNotNull(settings.location)
       val now = Instant.now()
-      val date = LocalDate.ofInstant(now, location.zone)
+      val date = now.atZone(location.zone).toLocalDate()
       val today = container.prayerRepository.timesFor(date, settings)
       val tomorrow = container.prayerRepository.timesFor(date.plusDays(1), settings)
       val model = if (today != null && tomorrow != null) NextPrayerModel.build(today, tomorrow, now) else null
