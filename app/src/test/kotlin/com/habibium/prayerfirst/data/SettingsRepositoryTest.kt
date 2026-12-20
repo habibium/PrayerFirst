@@ -1,7 +1,6 @@
 package com.habibium.prayerfirst.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.Prayer
 import java.io.File
@@ -34,7 +33,7 @@ class SettingsRepositoryTest {
       it.copy(
         location = location,
         calculationMethod = CalculationMethod.Karachi,
-        asrMethod = AsrMethod.Hanafi,
+        asrMethod = AsrSetting.Both,
         adjustmentMinutes = mapOf(Prayer.Maghrib to 2),
         notificationsEnabled = it.notificationsEnabled + (Prayer.Fajr to false),
         hijriAdjustmentDays = 5,
@@ -44,7 +43,7 @@ class SettingsRepositoryTest {
     val stored = repository.current()
     assertEquals(location, stored.location)
     assertEquals(CalculationMethod.Karachi, stored.calculationMethod)
-    assertEquals(AsrMethod.Hanafi, stored.asrMethod)
+    assertEquals(AsrSetting.Both, stored.asrMethod)
     assertEquals(mapOf(Prayer.Maghrib to 2), stored.adjustmentMinutes)
     assertEquals(false, stored.isNotificationEnabled(Prayer.Fajr))
     assertEquals(true, stored.isNotificationEnabled(Prayer.Isha))

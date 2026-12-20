@@ -6,12 +6,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.habibium.prayerfirst.R
-import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.IslamicEvent
 import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.AsrSetting
 
 @get:StringRes
 val Prayer.labelRes: Int
@@ -72,17 +72,19 @@ val CalculationMethod.regionRes: Int
   }
 
 @get:StringRes
-val AsrMethod.labelRes: Int
+val AsrSetting.labelRes: Int
   get() = when (this) {
-    AsrMethod.Standard -> R.string.asr_standard
-    AsrMethod.Hanafi -> R.string.asr_hanafi
+    AsrSetting.Standard -> R.string.asr_standard
+    AsrSetting.Hanafi -> R.string.asr_hanafi
+    AsrSetting.Both -> R.string.asr_both
   }
 
 @get:StringRes
-val AsrMethod.summaryRes: Int
+val AsrSetting.summaryRes: Int
   get() = when (this) {
-    AsrMethod.Standard -> R.string.asr_standard_summary
-    AsrMethod.Hanafi -> R.string.asr_hanafi_summary
+    AsrSetting.Standard -> R.string.asr_standard_summary
+    AsrSetting.Hanafi -> R.string.asr_hanafi_summary
+    AsrSetting.Both -> R.string.asr_both_summary
   }
 
 @get:StringRes

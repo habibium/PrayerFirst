@@ -67,6 +67,7 @@
     <!-- Today -->
     <string name="hero_description">Next prayer %1$s at %2$s, %3$s</string>
     <string name="hero_tomorrow_prayer">%1$s tomorrow</string>
+    <string name="hero_hanafi_asr">%1$s · Hanafi</string>
     <string name="hero_no_upcoming">No upcoming prayer</string>
     <string name="today_no_location_title">Set your location</string>
     <string name="today_no_location_body">Prayer times depend on where you are. Choose a city to get started.</string>
@@ -88,6 +89,8 @@
     <string name="asr_standard_summary">Shafi\'i, Maliki and Hanbali</string>
     <string name="asr_hanafi">Hanafi</string>
     <string name="asr_hanafi_summary">Later Asr, when shadows are twice the object\'s length</string>
+    <string name="asr_both">Both</string>
+    <string name="asr_both_summary">Standard and Hanafi times side by side</string>
     <string name="high_latitude_none">None</string>
     <string name="high_latitude_night_middle">Middle of the night</string>
     <string name="high_latitude_one_seventh">One-seventh of the night</string>
