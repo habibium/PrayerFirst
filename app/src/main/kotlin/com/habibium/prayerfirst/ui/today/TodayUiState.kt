@@ -37,6 +37,7 @@ data class NextPrayer(
   val time: ZonedDateTime,
   val minutesUntil: Long,
   val isTomorrow: Boolean,
+  val isHanafiAsr: Boolean = false,
 )
 
 @Immutable
@@ -46,13 +47,20 @@ data class PrayerRow(
   val isCurrent: Boolean,
   val isPast: Boolean,
   val notificationEnabled: Boolean,
+  /** Shown beside [time] on the Asr row when the user picks both Asr times. */
+  val hanafiAsr: ZonedDateTime? = null,
+  val hanafiAsrStarted: Boolean = false,
 )
 
 internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiState.Ready {
   val today = schedule.today
   val timed = DisplayedPrayers.mapNotNull { prayer -> today[prayer]?.let { prayer to it } }
   val current = timed.lastOrNull { (_, time) -> !time.toInstant().isAfter(now) }
-  val nextToday = timed.firstOrNull { (prayer, time) -> prayer.isObligatory && time.toInstant().isAfter(now) }
+  val hanafiAsr = schedule.hanafiAsr
+  val asrStarted = today[Prayer.Asr]?.let { !it.toInstant().isAfter(now) } ?: false
+  val hanafiAsrNext = hanafiAsr?.takeIf { asrStarted && it.toInstant().isAfter(now) }
+  val nextToday = hanafiAsrNext?.let { Prayer.Asr to it }
+    ?: timed.firstOrNull { (prayer, time) -> prayer.isObligatory && time.toInstant().isAfter(now) }
   val next = nextToday ?: schedule.tomorrow[Prayer.Fajr]?.let { Prayer.Fajr to it }
 
   // Yesterday's Isha drifts by at most a few minutes from today's, close enough for a ring.
@@ -78,6 +86,7 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
         time = time,
         minutesUntil = Duration.between(minuteNow, time.toInstant()).toMinutes().coerceAtLeast(0),
         isTomorrow = nextToday == null,
+        isHanafiAsr = hanafiAsrNext != null,
       )
     },
     progress = progress,
@@ -89,6 +98,8 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
         isCurrent = current?.first == prayer,
         isPast = time != null && time.toInstant().isBefore(now) && current?.first != prayer,
         notificationEnabled = schedule.settings.isNotificationEnabled(prayer),
+        hanafiAsr = hanafiAsr.takeIf { prayer == Prayer.Asr },
+        hanafiAsrStarted = prayer == Prayer.Asr && hanafiAsr != null && !hanafiAsr.toInstant().isAfter(now),
       )
     },
   )

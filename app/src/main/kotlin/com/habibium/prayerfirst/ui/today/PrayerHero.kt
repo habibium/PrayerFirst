@@ -57,7 +57,7 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
   val description = next?.let {
     stringResource(
       R.string.hero_description,
-      stringResource(it.prayer.labelRes),
+      heroName(it),
       LocalFormatters.current.time(it.time),
       countdownText(it.minutesUntil),
     )
@@ -92,7 +92,7 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
       val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
       AnimatedContent(
         targetState = next,
-        contentKey = { it?.prayer to it?.isTomorrow },
+        contentKey = { Triple(it?.prayer, it?.isTomorrow, it?.isHanafiAsr) },
         transitionSpec = {
           (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.9f)).togetherWith(fadeOut(exitSpec))
         },
@@ -101,6 +101,16 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
         HeroText(target)
       }
     }
+  }
+}
+
+@Composable
+private fun heroName(next: NextPrayer): String {
+  val name = stringResource(next.prayer.labelRes)
+  return when {
+    next.isTomorrow -> stringResource(R.string.hero_tomorrow_prayer, name)
+    next.isHanafiAsr -> stringResource(R.string.hero_hanafi_asr, name)
+    else -> name
   }
 }
 
@@ -119,9 +129,7 @@ private fun HeroText(next: NextPrayer?) {
       return@Column
     }
     Text(
-      text = stringResource(next.prayer.labelRes).let { name ->
-        if (next.isTomorrow) stringResource(R.string.hero_tomorrow_prayer, name) else name
-      },
+      text = heroName(next),
       style = MaterialTheme.typography.titleLargeEmphasized,
       color = colors.onPrimaryContainer,
       textAlign = TextAlign.Center,
