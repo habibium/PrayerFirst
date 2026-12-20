@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.IslamicEvent
@@ -38,6 +39,36 @@ val IslamicEvent.labelRes: Int
     IslamicEvent.EidAlFitr -> R.string.event_eid_al_fitr
     IslamicEvent.DayOfArafah -> R.string.event_day_of_arafah
     IslamicEvent.EidAlAdha -> R.string.event_eid_al_adha
+  }
+
+@get:StringRes
+val CalculationMethod.nameRes: Int
+  get() = when (this) {
+    CalculationMethod.MWL -> R.string.method_mwl
+    CalculationMethod.ISNA -> R.string.method_isna
+    CalculationMethod.Egypt -> R.string.method_egypt
+    CalculationMethod.Makkah -> R.string.method_makkah
+    CalculationMethod.Karachi -> R.string.method_karachi
+    CalculationMethod.Tehran -> R.string.method_tehran
+    CalculationMethod.Jafari -> R.string.method_jafari
+    CalculationMethod.France -> R.string.method_france
+    CalculationMethod.Russia -> R.string.method_russia
+    CalculationMethod.Singapore -> R.string.method_singapore
+  }
+
+@get:StringRes
+val CalculationMethod.regionRes: Int
+  get() = when (this) {
+    CalculationMethod.MWL -> R.string.method_mwl_region
+    CalculationMethod.ISNA -> R.string.method_isna_region
+    CalculationMethod.Egypt -> R.string.method_egypt_region
+    CalculationMethod.Makkah -> R.string.method_makkah_region
+    CalculationMethod.Karachi -> R.string.method_karachi_region
+    CalculationMethod.Tehran -> R.string.method_tehran_region
+    CalculationMethod.Jafari -> R.string.method_jafari_region
+    CalculationMethod.France -> R.string.method_france_region
+    CalculationMethod.Russia -> R.string.method_russia_region
+    CalculationMethod.Singapore -> R.string.method_singapore_region
   }
 
 @get:StringRes
