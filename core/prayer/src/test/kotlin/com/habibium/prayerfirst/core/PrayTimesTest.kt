@@ -63,19 +63,16 @@ class PrayTimesTest {
   }
 
   @Test
-  fun `minute based twilight does not force the adjusted jafari midnight`() {
+  fun `minute based twilight does not force the adjusted sunset to fajr midnight`() {
     val makkah = Coordinates(21.4225, 39.8262)
     val zone = ZoneId.of("Asia/Riyadh")
     val date = LocalDate.of(2026, 1, 15)
-    val jafari = CalculationMethod.Jafari.params.copy(
-      maghrib = TwilightParam.Minutes(1.0),
-      rounding = Rounding.None,
-    )
-    val withRule = PrayTimes.compute(date, makkah, zone, jafari)
-    val withoutRule = PrayTimes.compute(date, makkah, zone, jafari.copy(highLatitudeRule = HighLatitudeRule.None))
+    val params = CalculationMethod.MWL.params.copy(midnight = MidnightMode.SunsetToFajr, rounding = Rounding.None)
+    val withRule = PrayTimes.compute(date, makkah, zone, params)
+    val withoutRule = PrayTimes.compute(date, makkah, zone, params.copy(highLatitudeRule = HighLatitudeRule.None))
 
-    // praytime.js gives 1768510533051 with NightMiddle, 3 s earlier than with None.
-    assertEquals(1768510536071, withoutRule[Prayer.Midnight]!!.toInstant().toEpochMilli())
+    // praytime.js gives 1768510264068 with NightMiddle, 3 s earlier than with None.
+    assertEquals(1768510267371, withoutRule[Prayer.Midnight]!!.toInstant().toEpochMilli())
     assertEquals(withoutRule[Prayer.Midnight], withRule[Prayer.Midnight])
   }
 }

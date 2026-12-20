@@ -43,7 +43,6 @@ internal object MethodSuggestion {
       CalculationMethod.Karachi,
       "Asia/Karachi", "Asia/Kolkata", "Asia/Calcutta", "Asia/Dhaka", "Asia/Dacca", "Asia/Kabul",
     )
-    put(CalculationMethod.Tehran, "Asia/Tehran", "Iran")
     put(
       CalculationMethod.Singapore,
       "Asia/Singapore", "Singapore", "Asia/Kuala_Lumpur", "Asia/Kuching", "Asia/Jakarta", "Asia/Pontianak",

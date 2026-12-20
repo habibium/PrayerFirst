@@ -9,6 +9,7 @@
     <string name="prayer_maghrib">المغرب</string>
     <string name="prayer_isha">العشاء</string>
     <string name="prayer_midnight">منتصف الليل</string>
+    <string name="prayer_midnight_detail">نهاية وقت العشاء</string>
     <string name="prayer_current">الوقت الحالي</string>
     <string name="prayer_notification_toggle">إشعار %1$s</string>
     <string name="time_unavailable">—</string>
@@ -77,6 +78,7 @@
     <!-- Today -->
     <string name="hero_description">الصلاة القادمة %1$s الساعة %2$s، %3$s</string>
     <string name="hero_tomorrow_prayer">%1$s غدًا</string>
+    <string name="hero_hanafi_asr">%1$s · الحنفي</string>
     <string name="hero_no_upcoming">لا توجد صلاة قادمة</string>
     <string name="today_no_location_title">حدّد موقعك</string>
     <string name="today_no_location_body">تعتمد مواقيت الصلاة على مكانك. اختر مدينة للبدء.</string>
@@ -98,6 +100,8 @@
     <string name="asr_standard_summary">الشافعي والمالكي والحنبلي</string>
     <string name="asr_hanafi">الحنفي</string>
     <string name="asr_hanafi_summary">عصر متأخر، حين يصير ظل الشيء مثليه</string>
+    <string name="asr_both">كلاهما</string>
+    <string name="asr_both_summary">وقتا الجمهور والحنفي جنبًا إلى جنب</string>
     <string name="high_latitude_none">بدون</string>
     <string name="high_latitude_night_middle">منتصف الليل</string>
     <string name="high_latitude_one_seventh">سُبع الليل</string>
@@ -242,10 +246,6 @@
     <string name="method_makkah_region">شبه الجزيرة العربية</string>
     <string name="method_karachi">جامعة العلوم الإسلامية، كراتشي</string>
     <string name="method_karachi_region">باكستان وأفغانستان وبنغلاديش والهند</string>
-    <string name="method_tehran">معهد الجيوفيزياء، جامعة طهران</string>
-    <string name="method_tehran_region">إيران وأجزاء من أفغانستان</string>
-    <string name="method_jafari">الشيعة الإثنا عشرية، مؤسسة ليفا، قم</string>
-    <string name="method_jafari_region">بعض المجتمعات الشيعية حول العالم</string>
     <string name="method_france">اتحاد المنظمات الإسلامية في فرنسا</string>
     <string name="method_france_region">فرنسا</string>
     <string name="method_russia">الإدارة الدينية لمسلمي روسيا</string>

@@ -44,9 +44,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.appContainer
-import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.AsrSetting
 import com.habibium.prayerfirst.data.ThemeMode
 import com.habibium.prayerfirst.data.UserSettings
 import com.habibium.prayerfirst.ui.common.LocalFormatters
@@ -188,7 +188,7 @@ fun SettingsContent(
         count = 4,
       ) {
         ConnectedChoice(
-          options = AsrMethod.entries,
+          options = AsrSetting.entries,
           selected = settings.asrMethod,
           onSelect = { method -> callbacks.onUpdate { it.copy(asrMethod = method) } },
           label = { stringResource(it.labelRes) },

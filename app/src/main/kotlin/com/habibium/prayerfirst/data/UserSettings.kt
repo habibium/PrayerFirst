@@ -5,6 +5,7 @@ import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.CalculationParams
 import com.habibium.prayerfirst.core.Coordinates
 import com.habibium.prayerfirst.core.HighLatitudeRule
+import com.habibium.prayerfirst.core.MidnightMode
 import com.habibium.prayerfirst.core.Prayer
 import java.time.ZoneId
 
@@ -25,10 +26,17 @@ data class SavedLocation(
 
 enum class ThemeMode { System, Light, Dark }
 
+/** [Both] calculates with [AsrMethod.Standard] and shows the Hanafi time beside it. */
+enum class AsrSetting(val method: AsrMethod) {
+  Standard(AsrMethod.Standard),
+  Hanafi(AsrMethod.Hanafi),
+  Both(AsrMethod.Standard),
+}
+
 data class UserSettings(
   val location: SavedLocation? = null,
   val calculationMethod: CalculationMethod = CalculationMethod.MWL,
-  val asrMethod: AsrMethod = AsrMethod.Standard,
+  val asrMethod: AsrSetting = AsrSetting.Standard,
   val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.NightMiddle,
   val adjustmentMinutes: Map<Prayer, Int> = emptyMap(),
   val hijriAdjustmentDays: Int = 0,
@@ -41,7 +49,9 @@ data class UserSettings(
 ) {
   val calculationParams: CalculationParams
     get() = calculationMethod.params.copy(
-      asr = asrMethod,
+      asr = asrMethod.method,
+      // Midnight marks the end of Isha's time: half the night from sunset to Fajr.
+      midnight = MidnightMode.SunsetToFajr,
       highLatitudeRule = highLatitudeRule,
       tuneMinutes = adjustmentMinutes.mapValues { it.value.toDouble() },
     )

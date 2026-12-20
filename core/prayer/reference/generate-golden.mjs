@@ -9,6 +9,14 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const { PrayTime } = require('./praytime.js');
 
+// Mirrors the port's one deviation (PrayTimes.adjustHighLats): minute-based twilight never sets
+// `adjusted`, which praytime.js does via their NaN angle time, skewing sunset-to-Fajr midnight.
+class PortedPrayTime extends PrayTime {
+  adjustTime(time, base, angle, night, direction) {
+    return this.isMin(angle) ? time : super.adjustTime(time, base, angle, night, direction);
+  }
+}
+
 const output = fileURLToPath(
   new URL('../src/test/resources/golden/praytimes.json', import.meta.url),
 );
@@ -47,12 +55,14 @@ const dates = [
   '2000-01-01', '2024-02-29', '2030-07-15',
 ];
 
-const methods = ['MWL', 'ISNA', 'Egypt', 'Makkah', 'Karachi', 'Tehran', 'Jafari', 'France', 'Russia', 'Singapore'];
+const methods = ['MWL', 'ISNA', 'Egypt', 'Makkah', 'Karachi', 'France', 'Russia', 'Singapore'];
 const prayers = ['fajr', 'sunrise', 'dhuhr', 'asr', 'sunset', 'maghrib', 'isha', 'midnight'];
 
 const configs = [];
 const config = (c) => {
-  configs.push({ asr: 'Standard', highLats: 'NightMiddle', dhuhr: 0, tune: {}, rounding: 'nearest', ...c });
+  configs.push({
+    asr: 'Standard', midnight: 'Standard', highLats: 'NightMiddle', dhuhr: 0, tune: {}, rounding: 'nearest', ...c,
+  });
   return configs.length - 1;
 };
 
@@ -61,10 +71,10 @@ const run = (configIndex, cityIndices) => {
   const c = configs[configIndex];
   for (const cityIndex of cityIndices) {
     const city = cities[cityIndex];
-    const pt = new PrayTime(c.method)
+    const pt = new PortedPrayTime(c.method)
       .location([city.lat, city.lng])
       .timezone(city.zone)
-      .adjust({ asr: c.asr, highLats: c.highLats, dhuhr: `${c.dhuhr} min` })
+      .adjust({ asr: c.asr, midnight: c.midnight, highLats: c.highLats, dhuhr: `${c.dhuhr} min` })
       .tune(c.tune)
       .round(c.rounding)
       .format('x');
@@ -87,24 +97,28 @@ const highLatCities = ['Makkah', 'London', 'Paris', 'Moscow', 'Toronto', 'Reykja
 
 for (const method of methods) run(config({ method }), allCities);
 
-for (const method of ['MWL', 'Karachi', 'Tehran', 'ISNA']) run(config({ method, asr: 'Hanafi' }), allCities);
+for (const method of ['MWL', 'Karachi', 'ISNA']) run(config({ method, asr: 'Hanafi' }), allCities);
+
+const sunsetToFajr = ['MWL', 'Makkah', 'Karachi'];
+for (const method of sunsetToFajr) run(config({ method, midnight: 'Jafari' }), allCities);
 
 for (const highLats of ['None', 'OneSeventh', 'AngleBased']) {
-  for (const method of ['MWL', 'ISNA', 'Makkah', 'Tehran', 'Jafari', 'France']) {
+  for (const method of ['MWL', 'ISNA', 'Makkah', 'France']) {
     run(config({ method, highLats }), highLatCities);
   }
+  for (const method of sunsetToFajr) run(config({ method, midnight: 'Jafari', highLats }), highLatCities);
 }
 
 const tune = { fajr: 2, sunrise: -1, dhuhr: 3, asr: 1, sunset: 0, maghrib: 2, isha: -3, midnight: 4 };
 const tuneCities = ['Makkah', 'London', 'New York', 'Sydney', 'Tromso'].map(cityIndex);
-for (const method of ['MWL', 'Tehran', 'Makkah']) {
-  run(config({ method, dhuhr: 5 }), tuneCities);
-  run(config({ method, tune }), tuneCities);
-  run(config({ method, dhuhr: 2, tune, asr: 'Hanafi', highLats: 'AngleBased' }), tuneCities);
+for (const [method, midnight] of [['MWL', 'Standard'], ['Makkah', 'Standard'], ['MWL', 'Jafari']]) {
+  run(config({ method, midnight, dhuhr: 5 }), tuneCities);
+  run(config({ method, midnight, tune }), tuneCities);
+  run(config({ method, midnight, dhuhr: 2, tune, asr: 'Hanafi', highLats: 'AngleBased' }), tuneCities);
 }
 for (const rounding of ['up', 'down', 'none']) {
   run(config({ method: 'MWL', rounding }), tuneCities);
-  run(config({ method: 'Jafari', rounding, highLats: 'OneSeventh' }), tuneCities);
+  run(config({ method: 'Karachi', midnight: 'Jafari', rounding, highLats: 'OneSeventh' }), tuneCities);
 }
 
 const json = JSON.stringify({ source: 'praytime.js v3.2', prayers, cities, configs, cases })

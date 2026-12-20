@@ -4,6 +4,8 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +33,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.AsrSetting
+import com.habibium.prayerfirst.ui.common.BothAsrTimes
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.labelRes
 
@@ -86,23 +90,50 @@ fun PrayerTimeRow(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      Text(
-        text = name,
-        style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
-        color = content,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.weight(1f, fill = false),
-      )
+      Column(Modifier.weight(1f, fill = false)) {
+        Text(
+          text = name,
+          style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
+          color = content,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        if (row.prayer == Prayer.Midnight) {
+          Text(
+            text = stringResource(R.string.prayer_midnight_detail),
+            style = MaterialTheme.typography.bodyMedium,
+            color = content.copy(alpha = 0.72f),
+            maxLines = 2,
+          )
+        }
+      }
       Spacer(Modifier.width(16.dp))
-      Text(
-        text = row.time?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
-        style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
-        color = content,
-        maxLines = 1,
-      )
+      if (row.hanafiAsr != null) {
+        BothAsrTimes(
+          standard = row.time?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
+          hanafi = row.hanafiAsr.let(formatters::time),
+          content = content,
+          emphasized = when {
+            !current -> null
+            row.hanafiAsrStarted -> AsrSetting.Hanafi
+            else -> AsrSetting.Standard
+          },
+        )
+      } else {
+        Text(
+          text = row.time?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
+          style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
+          color = content,
+          maxLines = 1,
+        )
+      }
     }
     Spacer(Modifier.width(4.dp))
+    if (row.prayer == Prayer.Midnight) {
+      // Keeps the time aligned with the rows that have a notification toggle.
+      Spacer(Modifier.size(48.dp))
+      return@Row
+    }
     IconToggleButton(
       checked = row.notificationEnabled,
       onCheckedChange = { onNotificationChange(row.prayer, it) },

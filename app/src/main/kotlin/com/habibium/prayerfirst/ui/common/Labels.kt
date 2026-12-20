@@ -6,12 +6,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.habibium.prayerfirst.R
-import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.IslamicEvent
 import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.AsrSetting
 
 @get:StringRes
 val Prayer.labelRes: Int
@@ -49,8 +49,6 @@ val CalculationMethod.nameRes: Int
     CalculationMethod.Egypt -> R.string.method_egypt
     CalculationMethod.Makkah -> R.string.method_makkah
     CalculationMethod.Karachi -> R.string.method_karachi
-    CalculationMethod.Tehran -> R.string.method_tehran
-    CalculationMethod.Jafari -> R.string.method_jafari
     CalculationMethod.France -> R.string.method_france
     CalculationMethod.Russia -> R.string.method_russia
     CalculationMethod.Singapore -> R.string.method_singapore
@@ -64,25 +62,25 @@ val CalculationMethod.regionRes: Int
     CalculationMethod.Egypt -> R.string.method_egypt_region
     CalculationMethod.Makkah -> R.string.method_makkah_region
     CalculationMethod.Karachi -> R.string.method_karachi_region
-    CalculationMethod.Tehran -> R.string.method_tehran_region
-    CalculationMethod.Jafari -> R.string.method_jafari_region
     CalculationMethod.France -> R.string.method_france_region
     CalculationMethod.Russia -> R.string.method_russia_region
     CalculationMethod.Singapore -> R.string.method_singapore_region
   }
 
 @get:StringRes
-val AsrMethod.labelRes: Int
+val AsrSetting.labelRes: Int
   get() = when (this) {
-    AsrMethod.Standard -> R.string.asr_standard
-    AsrMethod.Hanafi -> R.string.asr_hanafi
+    AsrSetting.Standard -> R.string.asr_standard
+    AsrSetting.Hanafi -> R.string.asr_hanafi
+    AsrSetting.Both -> R.string.asr_both
   }
 
 @get:StringRes
-val AsrMethod.summaryRes: Int
+val AsrSetting.summaryRes: Int
   get() = when (this) {
-    AsrMethod.Standard -> R.string.asr_standard_summary
-    AsrMethod.Hanafi -> R.string.asr_hanafi_summary
+    AsrSetting.Standard -> R.string.asr_standard_summary
+    AsrSetting.Hanafi -> R.string.asr_hanafi_summary
+    AsrSetting.Both -> R.string.asr_both_summary
   }
 
 @get:StringRes
