@@ -131,12 +131,12 @@ private fun Compact(state: WidgetState.Ready) {
 @Composable
 private fun Wide(state: WidgetState.Ready) {
   Row(
-    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 20.dp),
+    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 18.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(modifier = GlanceModifier.defaultWeight()) {
       Text(state.nextName, style = style(GlanceTheme.colors.primary, 14, FontWeight.Medium), maxLines = 1)
-      Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, 22, FontWeight.Medium), maxLines = 1)
+      Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, 26), maxLines = 1)
     }
     Column(horizontalAlignment = Alignment.End) {
       Text(state.countdown, style = style(GlanceTheme.colors.onSurface, 14, FontWeight.Medium, TextAlign.End), maxLines = 1)
