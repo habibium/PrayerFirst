@@ -5,6 +5,7 @@ import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.CalculationParams
 import com.habibium.prayerfirst.core.Coordinates
 import com.habibium.prayerfirst.core.HighLatitudeRule
+import com.habibium.prayerfirst.core.MidnightMode
 import com.habibium.prayerfirst.core.Prayer
 import java.time.ZoneId
 
@@ -49,6 +50,8 @@ data class UserSettings(
   val calculationParams: CalculationParams
     get() = calculationMethod.params.copy(
       asr = asrMethod.method,
+      // Midnight marks the end of Isha's time: half the night from sunset to Fajr.
+      midnight = MidnightMode.SunsetToFajr,
       highLatitudeRule = highLatitudeRule,
       tuneMinutes = adjustmentMinutes.mapValues { it.value.toDouble() },
     )
