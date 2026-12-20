@@ -13,6 +13,9 @@ import java.time.temporal.ChronoUnit
 
 val DisplayedPrayers = listOf(Prayer.Fajr, Prayer.Sunrise, Prayer.Dhuhr, Prayer.Asr, Prayer.Maghrib, Prayer.Isha)
 
+/** Each row's start is the previous row's end; Midnight closes the list as the end of Isha. */
+val ScheduleRows = DisplayedPrayers + Prayer.Midnight
+
 @Immutable
 sealed interface TodayUiState {
   data object Loading : TodayUiState
@@ -90,7 +93,7 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
       )
     },
     progress = progress,
-    rows = DisplayedPrayers.map { prayer ->
+    rows = ScheduleRows.map { prayer ->
       val time = today[prayer]
       PrayerRow(
         prayer = prayer,

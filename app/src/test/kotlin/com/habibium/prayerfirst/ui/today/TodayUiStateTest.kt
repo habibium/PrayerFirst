@@ -84,4 +84,16 @@ class TodayUiStateTest {
     assertEquals(Prayer.Maghrib, state.next?.prayer)
     assertNull(state.asrRow().hanafiAsr)
   }
+
+  @Test
+  fun midnightClosesTheListAsTheEndOfIsha() {
+    val state = buildTodayState(schedule(AsrSetting.Standard), at(23, 30))
+    val midnight = state.rows.last()
+    assertEquals(Prayer.Midnight, midnight.prayer)
+    assertEquals(at(23, 16), midnight.time?.toInstant())
+    assertTrue(midnight.isPast)
+    assertFalse(midnight.isCurrent)
+    assertTrue(state.rows.single { it.prayer == Prayer.Isha }.isCurrent)
+    assertEquals(Prayer.Fajr, state.next?.prayer)
+  }
 }
