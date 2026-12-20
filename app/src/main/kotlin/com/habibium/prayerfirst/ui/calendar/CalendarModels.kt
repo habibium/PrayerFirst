@@ -7,6 +7,7 @@ import com.habibium.prayerfirst.core.IslamicEvent
 import com.habibium.prayerfirst.core.PrayerTimes
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 @Immutable
@@ -45,6 +46,7 @@ data class DayDetails(
   val events: List<IslamicEvent>,
   /** Null when no location is set. */
   val times: PrayerTimes?,
+  val hanafiAsr: ZonedDateTime? = null,
 )
 
 /** Hijri (year, month) [offset] months away from [base]. */

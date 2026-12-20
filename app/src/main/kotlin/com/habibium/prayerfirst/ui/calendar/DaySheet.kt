@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -28,6 +29,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.IslamicEvent
+import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.ui.common.BothAsrTimes
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.SegmentedColumn
 import com.habibium.prayerfirst.ui.common.hijriDateText
@@ -90,10 +93,13 @@ fun DayDetailsContent(details: DayDetails, modifier: Modifier = Modifier) {
             shapes = segmentedShapes(index, rows.size),
             colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             trailingContent = {
-              Text(
-                text = times[prayer]?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
-                style = MaterialTheme.typography.titleMedium,
-              )
+              val time = times[prayer]?.let(formatters::time) ?: stringResource(R.string.time_unavailable)
+              val hanafiAsr = details.hanafiAsr.takeIf { prayer == Prayer.Asr }
+              if (hanafiAsr != null) {
+                BothAsrTimes(standard = time, hanafi = formatters.time(hanafiAsr), content = LocalContentColor.current)
+              } else {
+                Text(text = time, style = MaterialTheme.typography.titleMedium)
+              }
             },
             modifier = Modifier.semantics(mergeDescendants = true) {},
           ) {
