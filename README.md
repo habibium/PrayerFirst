@@ -1,0 +1,33 @@
+# PrayerFirst
+
+Prayer times and Hijri calendar for Android, written in Kotlin with Jetpack Compose and Material 3 Expressive. Prayer times use the [PrayTimes.org](https://praytimes.org) v3.2 algorithm.
+
+## Requirements
+
+- Android SDK with `platforms;android-37.2` and `build-tools;37.0.0`. Point Gradle at it with `sdk.dir=/path/to/Android/Sdk` in `local.properties` (gitignored), or set `ANDROID_HOME`.
+- Any JDK 17+ to launch `./gradlew`. The Gradle daemon itself runs on JDK 21, which Gradle downloads into `~/.gradle/jdks` on first use (see `gradle/gradle-daemon-jvm.properties`). Nothing else to install.
+
+## Build
+
+```sh
+./gradlew :app:assembleDebug      # debug APK in app/build/outputs/apk/debug
+./gradlew test                    # JVM unit tests for all modules
+./gradlew :app:assembleRelease    # R8-minified release APK (debug-signed for now)
+./gradlew :app:lintDebug
+```
+
+## Modules
+
+```
+core/prayer   Pure Kotlin/JVM: prayer time engine, Hijri calendar, Qibla. No Android deps.
+              reference/praytime.js is the upstream algorithm, used to generate golden test data.
+app           Android app (minSdk 31, targetSdk 37).
+  data/       UserSettings, SettingsRepository (DataStore), PrayerRepository.
+  platform/   Location, geocoding, reminder alarms, widget updates: interfaces + implementations.
+  ui/         Compose screens, navigation, components; ui/theme holds PrayerFirstTheme.
+  widget/     Glance home screen widget.
+```
+
+Dependencies are wired by hand in `AppContainer`, created lazily by `PrayerFirstApplication`. Reach it from any `Context` with `context.appContainer`.
+
+Versions live in `gradle/libs.versions.toml`.
