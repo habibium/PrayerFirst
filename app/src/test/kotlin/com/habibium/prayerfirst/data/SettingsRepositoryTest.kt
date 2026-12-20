@@ -29,7 +29,7 @@ class SettingsRepositoryTest {
   @Test
   fun updateRoundTrips() = runTest {
     val repository = repository()
-    val location = SavedLocation("Dhaka", 23.8103, 90.4125, "Asia/Dhaka", LocationSource.Manual)
+    val location = SavedLocation("Gulshan, Bangladesh", 23.7925, 90.4078, "Asia/Dhaka", LocationSource.Manual, shortName = "Gulshan")
     repository.update {
       it.copy(
         location = location,

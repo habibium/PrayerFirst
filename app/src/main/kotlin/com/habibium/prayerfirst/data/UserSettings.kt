@@ -16,6 +16,8 @@ data class SavedLocation(
   val longitude: Double,
   val zoneId: String,
   val source: LocationSource,
+  /** The place alone, for tight titles; [name] adds region and country. */
+  val shortName: String = name,
 ) {
   val coordinates: Coordinates get() = Coordinates(latitude, longitude)
   val zone: ZoneId get() = ZoneId.of(zoneId)

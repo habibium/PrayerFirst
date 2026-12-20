@@ -53,7 +53,8 @@ internal class DeviceLocationService(
     val zoneId = ZoneId.systemDefault().id
     val city = cities.database().nearest(latitude, longitude)
     return if (city != null) {
-      city.toSavedLocation(CityNames.displayName(city, Locale.getDefault()), zoneId, LocationSource.Device)
+      val locale = Locale.getDefault()
+      city.toSavedLocation(CityNames.displayName(city, locale), CityNames.localName(city, locale), zoneId, LocationSource.Device)
         .copy(latitude = latitude, longitude = longitude)
     } else {
       SavedLocation(

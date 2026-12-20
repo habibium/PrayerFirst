@@ -41,10 +41,10 @@ internal object CityNames {
     }
     return cities.map { city ->
       val withRegion = regionAlways || (localName(city, locale) to city.countryCode) in ambiguous
-      city.toSavedLocation(displayName(city, locale, withRegion), city.zoneId, LocationSource.Manual)
+      city.toSavedLocation(displayName(city, locale, withRegion), localName(city, locale), city.zoneId, LocationSource.Manual)
     }
   }
 }
 
-internal fun City.toSavedLocation(name: String, zoneId: String, source: LocationSource) =
-  SavedLocation(name = name, latitude = latitude, longitude = longitude, zoneId = zoneId, source = source)
+internal fun City.toSavedLocation(name: String, shortName: String, zoneId: String, source: LocationSource) =
+  SavedLocation(name = name, latitude = latitude, longitude = longitude, zoneId = zoneId, source = source, shortName = shortName)

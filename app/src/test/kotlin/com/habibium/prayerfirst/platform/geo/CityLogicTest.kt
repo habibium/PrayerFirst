@@ -56,6 +56,7 @@ class CityLogicTest {
     assertEquals("بورتلاند، Oregon، $country", saved[0].name)
     assertEquals("بورتلاند، Maine، $country", saved[1].name)
     assertEquals("الرياض، ${CityNames.countryName("SA", arabic)}", saved[2].name)
+    assertEquals("الرياض", saved[2].shortName)
     assertEquals(LocationSource.Manual, saved[2].source)
     assertEquals("UTC", saved[2].zoneId)
   }

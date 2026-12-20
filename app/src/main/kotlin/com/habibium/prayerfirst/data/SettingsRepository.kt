@@ -37,6 +37,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
 private object Keys {
   val LocationName = stringPreferencesKey("location_name")
+  val LocationShortName = stringPreferencesKey("location_short_name")
   val LocationLatitude = doublePreferencesKey("location_latitude")
   val LocationLongitude = doublePreferencesKey("location_longitude")
   val LocationZone = stringPreferencesKey("location_zone")
@@ -65,7 +66,15 @@ private fun Preferences.toUserSettings(): UserSettings {
   val longitude = this[Keys.LocationLongitude]
   val zone = this[Keys.LocationZone]
   val location = if (name != null && latitude != null && longitude != null && zone != null) {
-    SavedLocation(name, latitude, longitude, zone, enumOrDefault(Keys.LocationSource, LocationSource.Manual))
+    SavedLocation(
+      name = name,
+      latitude = latitude,
+      longitude = longitude,
+      zoneId = zone,
+      source = enumOrDefault(Keys.LocationSource, LocationSource.Manual),
+      // Locations saved before the short name existed only have the joined "City, Region, Country".
+      shortName = this[Keys.LocationShortName] ?: name.substringBefore(", ").substringBefore("، "),
+    )
   } else {
     null
   }
@@ -93,12 +102,14 @@ private fun MutablePreferences.write(settings: UserSettings) {
   val location = settings.location
   if (location != null) {
     this[Keys.LocationName] = location.name
+    this[Keys.LocationShortName] = location.shortName
     this[Keys.LocationLatitude] = location.latitude
     this[Keys.LocationLongitude] = location.longitude
     this[Keys.LocationZone] = location.zoneId
     this[Keys.LocationSource] = location.source.name
   } else {
     remove(Keys.LocationName)
+    remove(Keys.LocationShortName)
     remove(Keys.LocationLatitude)
     remove(Keys.LocationLongitude)
     remove(Keys.LocationZone)
