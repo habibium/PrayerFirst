@@ -13,7 +13,6 @@ import com.habibium.prayerfirst.data.UserSettings
 import com.habibium.prayerfirst.platform.ReminderScheduler
 import com.habibium.prayerfirst.platform.WidgetUpdater
 import java.time.Instant
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -94,7 +93,7 @@ internal class AlarmReminderScheduler(
 
   private fun eventsAround(settings: UserSettings, instant: Instant): List<ReminderEvent> {
     val zone = settings.location?.zone ?: return emptyList()
-    val today = LocalDate.ofInstant(instant, zone)
+    val today = instant.atZone(zone).toLocalDate()
     val days: List<PrayerTimes> = (-1L..1L).mapNotNull { prayerRepository.timesFor(today.plusDays(it), settings) }
     return ReminderPlanner.events(days, settings)
   }
