@@ -90,6 +90,9 @@ dependencies {
   implementation(libs.androidx.glance.appwidget)
   implementation(libs.androidx.glance.material3)
 
+  implementation(libs.androidx.lifecycle.process)
+  implementation(libs.androidx.startup.runtime)
+
   testImplementation(libs.junit4)
   testImplementation(libs.kotlinx.coroutines.test)
 
