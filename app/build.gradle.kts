@@ -2,6 +2,7 @@ plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.kotlin.serialization)
+  alias(libs.plugins.androidx.baselineprofile)
 }
 
 android {
@@ -95,6 +96,8 @@ dependencies {
 
   implementation(libs.androidx.lifecycle.process)
   implementation(libs.androidx.startup.runtime)
+  implementation(libs.androidx.profileinstaller)
+  baselineProfile(project(":baselineprofile"))
 
   testImplementation(libs.junit4)
   testImplementation(libs.kotlinx.coroutines.test)
