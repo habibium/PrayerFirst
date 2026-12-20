@@ -181,7 +181,8 @@
     <string name="qibla_no_location_body">The Qibla direction depends on where you are. Choose a city to get started.</string>
 
     <!-- Calendar -->
-    <string name="calendar_month_title">%1$s · %2$s %3$s</string>
+    <string name="calendar_month_title">%1$s %2$s</string>
+    <string name="calendar_month_title_bilingual">%1$s · %2$s</string>
     <string name="calendar_gregorian_span">%1$s – %2$s</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>

@@ -201,7 +201,8 @@
     <string name="qibla_no_location_body">يعتمد اتجاه القبلة على مكانك. اختر مدينة للبدء.</string>
 
     <!-- Calendar -->
-    <string name="calendar_month_title">%2$s %3$s</string>
+    <string name="calendar_month_title">%1$s %2$s</string>
+    <string name="calendar_month_title_bilingual">%1$s · %2$s</string>
     <string name="calendar_gregorian_span">%1$s – %2$s</string>
     <string name="calendar_previous_month">الشهر السابق</string>
     <string name="calendar_next_month">الشهر التالي</string>

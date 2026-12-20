@@ -50,6 +50,7 @@ import com.habibium.prayerfirst.appContainer
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.HijriMonth
 import com.habibium.prayerfirst.core.IslamicEvent
+import com.habibium.prayerfirst.platform.bidiIsolated
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.SectionTitle
 import com.habibium.prayerfirst.ui.common.daysUntilText
@@ -180,12 +181,13 @@ private fun MonthHeader(month: CalendarMonth, pagerState: PagerState, modifier: 
   val scope = rememberCoroutineScope()
   val formatters = LocalFormatters.current
   val hijriMonth = HijriMonth.of(month.month)
-  val title = stringResource(
-    R.string.calendar_month_title,
-    hijriMonth.arabicName,
-    hijriMonthName(month.month),
-    formatters.number(month.year),
-  )
+  val localName = hijriMonthName(month.month)
+  val localTitle = stringResource(R.string.calendar_month_title, localName, formatters.number(month.year))
+  val title = if (localName == hijriMonth.arabicName) {
+    localTitle
+  } else {
+    stringResource(R.string.calendar_month_title_bilingual, hijriMonth.arabicName.bidiIsolated(), localTitle.bidiIsolated())
+  }
   val first = month.firstGregorian
   val last = month.lastGregorian
   val span = when {
