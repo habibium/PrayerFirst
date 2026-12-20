@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.AsrSetting
+import com.habibium.prayerfirst.ui.common.BothAsrTimes
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.labelRes
 
@@ -95,12 +97,25 @@ fun PrayerTimeRow(
         modifier = Modifier.weight(1f, fill = false),
       )
       Spacer(Modifier.width(16.dp))
-      Text(
-        text = row.time?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
-        style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
-        color = content,
-        maxLines = 1,
-      )
+      if (row.hanafiAsr != null) {
+        BothAsrTimes(
+          standard = row.time?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
+          hanafi = row.hanafiAsr.let(formatters::time),
+          content = content,
+          emphasized = when {
+            !current -> null
+            row.hanafiAsrStarted -> AsrSetting.Hanafi
+            else -> AsrSetting.Standard
+          },
+        )
+      } else {
+        Text(
+          text = row.time?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
+          style = if (current) MaterialTheme.typography.titleLargeEmphasized else MaterialTheme.typography.titleMedium,
+          color = content,
+          maxLines = 1,
+        )
+      }
     }
     Spacer(Modifier.width(4.dp))
     IconToggleButton(
