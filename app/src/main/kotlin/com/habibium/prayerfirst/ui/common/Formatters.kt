@@ -39,6 +39,7 @@ class AppFormatters(val locale: Locale, val is24Hour: Boolean) {
   private val shortMonthYearFormatter = pattern("MMMy")
   private val weekdayNarrowFormatter = DateTimeFormatter.ofPattern("EEEEE", locale)
   private val numberFormat = NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }
+  private val groupedNumberFormat = NumberFormat.getIntegerInstance(locale)
   private val signedNumberFormat = (NumberFormat.getIntegerInstance(locale) as? java.text.DecimalFormat)
     ?.apply {
       isGroupingUsed = false
@@ -73,6 +74,8 @@ class AppFormatters(val locale: Locale, val is24Hour: Boolean) {
   fun narrowWeekday(value: TemporalAccessor): String = weekdayNarrowFormatter.format(value)
 
   fun number(value: Number): String = numberFormat.format(value)
+
+  fun groupedNumber(value: Number): String = groupedNumberFormat.format(value)
 
   fun signedNumber(value: Int): String = if (value == 0) number(0) else signedNumberFormat.format(value)
 }
