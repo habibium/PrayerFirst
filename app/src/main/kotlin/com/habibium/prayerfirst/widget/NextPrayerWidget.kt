@@ -12,13 +12,13 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import com.habibium.prayerfirst.appContainer
 import com.habibium.prayerfirst.core.HijriCalendar
+import com.habibium.prayerfirst.core.HijriDate
+import com.habibium.prayerfirst.core.Prayer
 import com.habibium.prayerfirst.data.LocationSource
 import com.habibium.prayerfirst.data.SavedLocation
-import com.habibium.prayerfirst.data.UserSettings
 import com.habibium.prayerfirst.platform.PlatformFormat
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -57,14 +57,14 @@ class NextPrayerWidget : GlanceAppWidget() {
       val tomorrow = container.prayerRepository.timesFor(date.plusDays(1), settings)
       val model = if (today != null && tomorrow != null) NextPrayerModel.build(today, tomorrow, now) else null
       model ?: return@withContext WidgetState.NoLocation
-      render(context, settings, location, date, model, now)
+      val hijri = HijriCalendar.forMoment(now.atZone(location.zone), today?.get(Prayer.Maghrib), settings.hijriAdjustmentDays)
+      render(context, location, hijri, model, now)
     }
 
   private fun render(
     context: Context,
-    settings: UserSettings,
     location: SavedLocation,
-    date: LocalDate,
+    hijri: HijriDate,
     model: NextPrayerModel,
     now: Instant,
   ): WidgetState.Ready {
@@ -74,7 +74,7 @@ class NextPrayerWidget : GlanceAppWidget() {
       nextName = format.prayerName(model.next),
       nextTime = format.time(model.nextTime),
       countdown = format.relative(Duration.between(now, model.nextTime.toInstant())),
-      hijriDate = format.hijriDate(HijriCalendar.fromGregorian(date, settings.hijriAdjustmentDays)),
+      hijriDate = format.hijriDate(hijri),
       isTomorrow = model.isTomorrow,
       rows = model.schedule.map { (prayer, time) ->
         WidgetState.Row(format.prayerName(prayer), time?.let(format::time) ?: "—", prayer == model.next)
