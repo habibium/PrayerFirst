@@ -69,7 +69,7 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
 
   val minuteNow = now.truncatedTo(ChronoUnit.MINUTES)
   return TodayUiState.Ready(
-    locationName = schedule.location.name,
+    locationName = schedule.location.shortName,
     date = schedule.date,
     hijriDate = hijriDate,
     next = next?.let { (prayer, time) ->
