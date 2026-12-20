@@ -8,6 +8,7 @@ import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.Prayer
 import java.time.Duration
 import java.time.format.DateTimeFormatter
+import java.time.format.DecimalStyle
 import java.time.temporal.TemporalAccessor
 import java.util.Locale
 
@@ -19,7 +20,9 @@ internal class PlatformFormat(private val context: Context) {
 
   fun time(time: TemporalAccessor): String {
     val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(time)
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+      .withDecimalStyle(DecimalStyle.of(locale))
+      .format(time)
   }
 
   fun hijriDate(date: HijriDate): String {
