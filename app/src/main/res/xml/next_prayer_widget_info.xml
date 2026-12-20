@@ -3,7 +3,7 @@
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="110dp"
-    android:minHeight="102dp"
+    android:minHeight="120dp"
     android:minResizeWidth="57dp"
     android:minResizeHeight="40dp"
     android:previewLayout="@layout/widget_next_prayer_preview"
