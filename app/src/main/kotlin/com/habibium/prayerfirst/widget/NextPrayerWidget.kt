@@ -70,7 +70,7 @@ class NextPrayerWidget : GlanceAppWidget() {
   ): WidgetState.Ready {
     val format = PlatformFormat(context)
     return WidgetState.Ready(
-      locationName = location.name.substringBefore(',').substringBefore('،').trim(),
+      locationName = location.shortName,
       nextName = format.prayerName(model.next),
       nextTime = format.time(model.nextTime),
       countdown = format.relative(Duration.between(now, model.nextTime.toInstant())),
