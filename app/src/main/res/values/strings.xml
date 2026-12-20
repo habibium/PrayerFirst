@@ -124,4 +124,50 @@
     <string name="calendar_no_events_month">No Islamic events this month</string>
     <string name="calendar_upcoming">Upcoming</string>
     <string name="calendar_day_no_location">Set a location to see prayer times for this day.</string>
+
+    <!-- Onboarding -->
+    <string name="action_choose_city">Choose a city</string>
+    <string name="action_allow_notifications">Allow notifications</string>
+    <string name="onboarding_welcome_title">Prayer times, wherever you are</string>
+    <string name="onboarding_welcome_body">Accurate times for every prayer, a Hijri calendar and the Qibla direction. Start by setting your location.</string>
+    <string name="onboarding_location_denied">Location access was denied. You can choose a city instead.</string>
+    <string name="onboarding_location_unavailable">Couldn\'t find your location. Try again or choose a city.</string>
+    <string name="onboarding_method_title">Calculation method</string>
+    <string name="onboarding_method_body">We picked the method most commonly used around %1$s. You can change it any time in Settings.</string>
+    <string name="onboarding_method_body_generic">Choose the method used by your local mosque. You can change it any time in Settings.</string>
+    <string name="onboarding_notifications_title">Never miss a prayer</string>
+    <string name="onboarding_notifications_body">Get a notification at each prayer time. You can choose which prayers notify you from the Today screen.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_suggested">Suggested</string>
+    <string name="method_suggested_region">Suggested for your location · %1$s</string>
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_mwl_region">Europe, Far East, parts of America</string>
+    <string name="method_isna">Islamic Society of North America</string>
+    <string name="method_isna_region">North America</string>
+    <string name="method_egypt">Egyptian General Authority of Survey</string>
+    <string name="method_egypt_region">Africa, Syria, Lebanon, Malaysia</string>
+    <string name="method_makkah">Umm al-Qura University, Makkah</string>
+    <string name="method_makkah_region">Arabian Peninsula</string>
+    <string name="method_karachi">University of Islamic Sciences, Karachi</string>
+    <string name="method_karachi_region">Pakistan, Afghanistan, Bangladesh, India</string>
+    <string name="method_tehran">Institute of Geophysics, University of Tehran</string>
+    <string name="method_tehran_region">Iran, some of Afghanistan</string>
+    <string name="method_jafari">Shia Ithna-Ashari, Leva Institute, Qum</string>
+    <string name="method_jafari_region">Some Shia communities worldwide</string>
+    <string name="method_france">Union des Organisations Islamiques de France</string>
+    <string name="method_france_region">France</string>
+    <string name="method_russia">Spiritual Administration of Muslims of Russia</string>
+    <string name="method_russia_region">Russia</string>
+    <string name="method_singapore">Majlis Ugama Islam Singapura</string>
+    <string name="method_singapore_region">Singapore, Malaysia, Indonesia</string>
+
+    <!-- City search -->
+    <string name="search_hint">Search for a city</string>
+    <string name="search_idle_title">Find your city</string>
+    <string name="search_idle_body">Type at least two letters of a city name.</string>
+    <string name="search_no_results_title">No cities found</string>
+    <string name="search_no_results_body">Check the spelling or try a nearby larger city.</string>
+    <string name="search_failed_title">Search isn\'t available</string>
+    <string name="search_failed_body">Something went wrong while searching. Try again in a moment.</string>
 </resources>
