@@ -23,7 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class NextPrayerWidget : GlanceAppWidget() {
-  override val sizeMode = SizeMode.Responsive(setOf(Line, WideLine, Small, Compact, Wide, Medium, Tall, Split, Large, LargeWide))
+  override val sizeMode = SizeMode.Responsive(setOf(Line, WideLine, Small, Compact, Wide, Medium, Tall, Split, SplitWide, Large, LargeWide))
 
   override val previewSizeMode = SizeMode.Responsive(setOf(Tall, Large))
 
@@ -93,6 +93,7 @@ class NextPrayerWidget : GlanceAppWidget() {
     val Medium = DpSize(130.dp, 110.dp)
     val Tall = DpSize(150.dp, 180.dp)
     val Split = DpSize(260.dp, 120.dp)
+    val SplitWide = DpSize(330.dp, 150.dp)
     val Large = DpSize(150.dp, 240.dp)
     val LargeWide = DpSize(260.dp, 240.dp)
 

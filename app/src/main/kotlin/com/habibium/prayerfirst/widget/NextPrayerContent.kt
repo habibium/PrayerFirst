@@ -1,6 +1,7 @@
 package com.habibium.prayerfirst.widget
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,7 +49,8 @@ internal fun NextPrayerContent(state: WidgetState) {
       WidgetState.NoLocation -> NoLocation(compact = size.height < NextPrayerWidget.Medium.height)
       is WidgetState.Ready -> when {
         fits(NextPrayerWidget.Large) -> Large(state)
-        fits(NextPrayerWidget.Split) -> Split(state)
+        fits(NextPrayerWidget.SplitWide) -> Split(state, wide = true)
+        fits(NextPrayerWidget.Split) -> Split(state, wide = false)
         fits(NextPrayerWidget.Tall) -> Tall(state)
         fits(NextPrayerWidget.Medium) -> Medium(state)
         fits(NextPrayerWidget.Wide) -> Wide(state)
@@ -167,18 +169,23 @@ private fun Tall(state: WidgetState.Ready) {
 
 /** Wide 3x2 and 4x2: the next prayer beside the ones after it. */
 @Composable
-private fun Split(state: WidgetState.Ready) {
+private fun Split(state: WidgetState.Ready, wide: Boolean) {
   Row(
-    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
+    modifier = GlanceModifier.fillMaxSize().padding(horizontal = if (wide) 20.dp else 16.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Column(modifier = GlanceModifier.defaultWeight()) {
-      Hero(state, timeSize = 26)
+      Hero(state, timeSize = if (wide) 36 else 26)
       Spacer(GlanceModifier.height(4.dp))
       Text(state.hijriDate, style = style(GlanceTheme.colors.onSurfaceVariant, 12), maxLines = 1)
     }
     Spacer(GlanceModifier.width(12.dp))
-    Upcoming(state.upcoming, modifier = GlanceModifier.width(UpcomingWidth))
+    Upcoming(
+      state.upcoming,
+      modifier = GlanceModifier.width(if (wide) 160.dp else 124.dp),
+      textSize = if (wide) 14 else 13,
+      rowPadding = if (wide) 4.dp else 2.dp,
+    )
   }
 }
 
@@ -193,19 +200,24 @@ private fun Hero(state: WidgetState.Ready, timeSize: Int, modifier: GlanceModifi
 }
 
 @Composable
-private fun Upcoming(rows: List<WidgetState.Row>, modifier: GlanceModifier = GlanceModifier.fillMaxWidth()) {
+private fun Upcoming(
+  rows: List<WidgetState.Row>,
+  modifier: GlanceModifier = GlanceModifier.fillMaxWidth(),
+  textSize: Int = 13,
+  rowPadding: Dp = 2.dp,
+) {
   if (rows.isEmpty()) return
   Column(
     modifier = modifier
       .background(GlanceTheme.colors.secondaryContainer)
       .cornerRadius(16.dp)
-      .padding(horizontal = 10.dp, vertical = 4.dp),
+      .padding(horizontal = 12.dp, vertical = 4.dp),
   ) {
     for (row in rows) {
-      Row(modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(row.name, style = style(GlanceTheme.colors.onSecondaryContainer, 13), maxLines = 1)
+      Row(modifier = GlanceModifier.fillMaxWidth().padding(vertical = rowPadding), verticalAlignment = Alignment.CenterVertically) {
+        Text(row.name, style = style(GlanceTheme.colors.onSecondaryContainer, textSize), maxLines = 1)
         Spacer(GlanceModifier.defaultWeight())
-        Text(row.time, style = style(GlanceTheme.colors.onSecondaryContainer, 13, FontWeight.Medium, TextAlign.End), maxLines = 1)
+        Text(row.time, style = style(GlanceTheme.colors.onSecondaryContainer, textSize, FontWeight.Medium, TextAlign.End), maxLines = 1)
       }
     }
   }
@@ -247,5 +259,3 @@ private fun PrayerRow(row: WidgetState.Row, countdown: String?) {
     Text(row.time, style = style(content, 14, weight, TextAlign.End), maxLines = 1)
   }
 }
-
-private val UpcomingWidth = 124.dp
