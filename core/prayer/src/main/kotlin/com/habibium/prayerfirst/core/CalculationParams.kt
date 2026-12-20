@@ -19,8 +19,8 @@ enum class MidnightMode {
   /** Solar midnight, twelve hours after solar noon (praytime.js v3.2). */
   Standard,
 
-  /** Midpoint of sunset and the next Fajr. */
-  Jafari,
+  /** Midpoint of sunset and the next Fajr: Islamic midnight, when Isha's preferred time ends. */
+  SunsetToFajr,
 }
 
 enum class HighLatitudeRule {

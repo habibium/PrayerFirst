@@ -36,12 +36,12 @@ enum class CalculationMethod(
   Tehran(
     displayName = "Institute of Geophysics, University of Tehran",
     region = "Iran, some of Afghanistan",
-    params = CalculationParams(fajr = 17.7, maghrib = Angle(4.5), midnight = MidnightMode.Jafari),
+    params = CalculationParams(fajr = 17.7, maghrib = Angle(4.5), midnight = MidnightMode.SunsetToFajr),
   ),
   Jafari(
     displayName = "Shia Ithna-Ashari, Leva Institute, Qum",
     region = "Some Shia communities worldwide",
-    params = CalculationParams(fajr = 16.0, maghrib = Angle(4.0), midnight = MidnightMode.Jafari),
+    params = CalculationParams(fajr = 16.0, maghrib = Angle(4.0), midnight = MidnightMode.SunsetToFajr),
   ),
   France(
     displayName = "Union des Organisations Islamiques de France",
