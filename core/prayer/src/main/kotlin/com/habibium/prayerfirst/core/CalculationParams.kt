@@ -16,7 +16,7 @@ enum class AsrMethod(val shadowFactor: Double) {
 }
 
 enum class MidnightMode {
-  /** Midpoint of sunset and sunrise. */
+  /** Solar midnight, twelve hours after solar noon (praytime.js v3.2). */
   Standard,
 
   /** Midpoint of sunset and the next Fajr. */
