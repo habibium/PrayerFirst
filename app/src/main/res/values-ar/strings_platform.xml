@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="platform_prayer_fajr">الفجر</string>
+    <string name="platform_prayer_sunrise">الشروق</string>
+    <string name="platform_prayer_dhuhr">الظهر</string>
+    <string name="platform_prayer_asr">العصر</string>
+    <string name="platform_prayer_sunset">الغروب</string>
+    <string name="platform_prayer_maghrib">المغرب</string>
+    <string name="platform_prayer_isha">العشاء</string>
+    <string name="platform_prayer_midnight">منتصف الليل</string>
+
+    <string name="notification_channel_prayers">مواقيت الصلاة</string>
+    <string name="notification_channel_prayers_description">تنبيه عند دخول وقت كل صلاة</string>
+    <string name="notification_channel_reminders">التذكيرات</string>
+    <string name="notification_channel_reminders_description">تنبيه قبل وقت الصلاة ببضع دقائق</string>
+    <string name="notification_prayer_text">حان وقت صلاة %1$s · %2$s</string>
+    <string name="notification_sunrise_text">الشروق · %1$s</string>
+    <plurals name="notification_reminder_title">
+        <item quantity="zero">%1$s بعد %2$d دقيقة</item>
+        <item quantity="one">%1$s بعد دقيقة</item>
+        <item quantity="two">%1$s بعد دقيقتين</item>
+        <item quantity="few">%1$s بعد %2$d دقائق</item>
+        <item quantity="many">%1$s بعد %2$d دقيقة</item>
+        <item quantity="other">%1$s بعد %2$d دقيقة</item>
+    </plurals>
+    <string name="notification_reminder_text">في %1$s</string>
+
+    <string name="widget_name">الصلاة القادمة</string>
+    <string name="widget_description">وقت الصلاة القادمة، مع مواقيت اليوم والتاريخ الهجري في الأحجام الأكبر</string>
+    <string name="widget_no_location">حدّد موقعك</string>
+    <string name="widget_no_location_hint">افتح PrayerFirst لاختيار مدينة</string>
+    <string name="widget_next_now">الآن</string>
+    <string name="widget_next_in_minutes">بعد %1$d د</string>
+    <string name="widget_next_in_hours">بعد %1$d س</string>
+    <string name="widget_next_in_hours_minutes">بعد %1$d س %2$d د</string>
+    <string name="widget_preview_countdown">بعد ٢ س</string>
+    <string name="widget_tomorrow">غدًا</string>
+
+    <!-- For the UI's about/credits screen (GeoNames CC BY 4.0). -->
+    <string name="geonames_attribution" tools:ignore="UnusedResources">بيانات المدن من GeoNames ‏(geonames.org)، بترخيص CC BY 4.0</string>
+</resources>
