@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -45,7 +46,7 @@ fun BothAsrTimes(
 private fun AsrTimeLine(shadowLength: Float, label: String, time: String, emphasized: Boolean, content: Color) {
   val typography = MaterialTheme.typography
   Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    ShadowGlyph(shadowLength, content, Modifier.size(width = 26.dp, height = 16.dp))
+    ShadowGlyph(shadowLength, content, Modifier.size(width = 36.dp, height = 22.dp))
     Spacer(Modifier.width(6.dp))
     Text(text = label, style = typography.labelLarge, color = content.copy(alpha = 0.72f), maxLines = 1)
     Spacer(Modifier.weight(1f).widthIn(min = 12.dp))
@@ -59,24 +60,33 @@ private fun AsrTimeLine(shadowLength: Float, label: String, time: String, emphas
 }
 
 /**
- * A post and its shadow, [shadowLength] times the post's height, with the sun on the line through
- * the shadow's tip and the post's top: the geometry that defines the two Asr times.
+ * A post and its shadow, [shadowLength] times the post's height, lit by a sun on the ray through the
+ * shadow's tip and the post's top: the geometry that defines the two Asr times.
  */
 @Composable
 private fun ShadowGlyph(shadowLength: Float, color: Color, modifier: Modifier = Modifier) {
   val mirror = LocalLayoutDirection.current == LayoutDirection.Rtl
   Canvas(modifier.graphicsLayer { if (mirror) scaleX = -1f }) {
-    val unit = size.height * 0.5f
-    val ground = size.height - 1.dp.toPx()
-    val postX = size.width - unit * 2f - 1.dp.toPx()
+    val stroke = 2.dp.toPx()
+    val sunRadius = 3.dp.toPx()
+    val unit = size.height * 0.42f
+    val ground = size.height - stroke
+    val postX = size.width - unit * 2f - stroke
     val base = Offset(postX, ground)
     val top = Offset(postX, ground - unit)
     val tip = Offset(postX + unit * shadowLength, ground)
-    val stroke = 2.dp.toPx()
-    drawLine(color.copy(alpha = 0.45f), base, tip, strokeWidth = stroke, cap = StrokeCap.Round)
-    drawLine(color, base, top, strokeWidth = stroke, cap = StrokeCap.Round)
     val toSun = (top - tip).let { it / it.getDistance() }
-    val sunDistance = (unit * 0.9f).coerceAtMost((top.y - 3.dp.toPx()) / -toSun.y)
-    drawCircle(color, radius = 2.5.dp.toPx(), center = top + toSun * sunDistance)
+    val sunDistance = minOf((top.y - sunRadius - 1.dp.toPx()) / -toSun.y, (postX - sunRadius - 1.dp.toPx()) / -toSun.x)
+    val sun = top + toSun * sunDistance
+    drawLine(
+      color.copy(alpha = 0.35f),
+      sun,
+      tip,
+      strokeWidth = 1.dp.toPx(),
+      pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 2.dp.toPx())),
+    )
+    drawLine(color.copy(alpha = 0.5f), base, tip, strokeWidth = stroke, cap = StrokeCap.Round)
+    drawLine(color, base, top, strokeWidth = stroke, cap = StrokeCap.Round)
+    drawCircle(color, radius = sunRadius, center = sun)
   }
 }
