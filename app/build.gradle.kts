@@ -90,6 +90,8 @@ dependencies {
 
   implementation(libs.androidx.glance.appwidget)
   implementation(libs.androidx.glance.material3)
+  // Glance pulls WorkManager 2.7 (Room 2.2), whose database fails to instantiate under R8.
+  implementation(libs.androidx.work.runtime)
 
   implementation(libs.androidx.lifecycle.process)
   implementation(libs.androidx.startup.runtime)
