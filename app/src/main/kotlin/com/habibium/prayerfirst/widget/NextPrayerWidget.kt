@@ -1,0 +1,98 @@
+package com.habibium.prayerfirst.widget
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.glance.GlanceId
+import androidx.glance.GlanceTheme
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.provideContent
+import com.habibium.prayerfirst.appContainer
+import com.habibium.prayerfirst.core.HijriCalendar
+import com.habibium.prayerfirst.data.LocationSource
+import com.habibium.prayerfirst.data.SavedLocation
+import com.habibium.prayerfirst.data.UserSettings
+import com.habibium.prayerfirst.platform.PlatformFormat
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+class NextPrayerWidget : GlanceAppWidget() {
+  override val sizeMode = SizeMode.Responsive(setOf(Small, Wide, Medium, Large))
+
+  override val previewSizeMode = SizeMode.Responsive(setOf(Medium, Large))
+
+  override suspend fun provideGlance(context: Context, id: GlanceId) {
+    val state = loadState(context, preview = false)
+    provideContent { Content(state) }
+  }
+
+  override suspend fun providePreview(context: Context, widgetCategory: Int) {
+    val state = loadState(context, preview = true)
+    provideContent { Content(state) }
+  }
+
+  @Composable
+  private fun Content(state: WidgetState) {
+    GlanceTheme { NextPrayerContent(state) }
+  }
+
+  private suspend fun loadState(context: Context, preview: Boolean): WidgetState =
+    withContext(Dispatchers.Default) {
+      val container = context.appContainer
+      var settings = container.settingsRepository.current()
+      if (settings.location == null) {
+        if (!preview) return@withContext WidgetState.NoLocation
+        settings = settings.copy(location = PreviewLocation)
+      }
+      val location = checkNotNull(settings.location)
+      val now = Instant.now()
+      val date = LocalDate.ofInstant(now, location.zone)
+      val today = container.prayerRepository.timesFor(date, settings)
+      val tomorrow = container.prayerRepository.timesFor(date.plusDays(1), settings)
+      val model = if (today != null && tomorrow != null) NextPrayerModel.build(today, tomorrow, now) else null
+      model ?: return@withContext WidgetState.NoLocation
+      render(context, settings, location, date, model, now)
+    }
+
+  private fun render(
+    context: Context,
+    settings: UserSettings,
+    location: SavedLocation,
+    date: LocalDate,
+    model: NextPrayerModel,
+    now: Instant,
+  ): WidgetState.Ready {
+    val format = PlatformFormat(context)
+    return WidgetState.Ready(
+      locationName = location.name.substringBefore(',').substringBefore('،').trim(),
+      nextName = format.prayerName(model.next),
+      nextTime = format.time(model.nextTime),
+      countdown = format.relative(Duration.between(now, model.nextTime.toInstant())),
+      hijriDate = format.hijriDate(HijriCalendar.fromGregorian(date, settings.hijriAdjustmentDays)),
+      isTomorrow = model.isTomorrow,
+      rows = model.schedule.map { (prayer, time) ->
+        WidgetState.Row(format.prayerName(prayer), time?.let(format::time) ?: "—", prayer == model.next)
+      },
+    )
+  }
+
+  companion object {
+    val Small = DpSize(57.dp, 40.dp)
+    val Wide = DpSize(240.dp, 40.dp)
+    val Medium = DpSize(130.dp, 102.dp)
+    val Large = DpSize(180.dp, 220.dp)
+
+    private val PreviewLocation =
+      SavedLocation("Makkah", 21.4266, 39.8256, "Asia/Riyadh", LocationSource.Manual)
+  }
+}
+
+class NextPrayerWidgetReceiver : GlanceAppWidgetReceiver() {
+  override val glanceAppWidget: GlanceAppWidget = NextPrayerWidget()
+}
