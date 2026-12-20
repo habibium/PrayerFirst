@@ -7,6 +7,7 @@ import android.location.Location
 import android.location.LocationManager
 import android.os.CancellationSignal
 import android.os.SystemClock
+import androidx.annotation.RequiresPermission
 import androidx.core.content.ContextCompat
 import com.habibium.prayerfirst.data.LocationSource
 import com.habibium.prayerfirst.data.SavedLocation
@@ -69,14 +70,17 @@ internal class DeviceLocationService(
     listOf(LocationManager.FUSED_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
       .filter { manager.hasProvider(it) && manager.isProviderEnabled(it) }
 
+  @RequiresPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
   private fun freshestLastKnown(manager: LocationManager): Location? =
     manager.allProviders
       .mapNotNull { manager.getLastKnownLocation(it) }
       .maxByOrNull { it.elapsedRealtimeNanos }
 
+  @RequiresPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
   private fun freshLastKnown(manager: LocationManager): Location? =
     freshestLastKnown(manager)?.takeIf { it.ageMillis() <= ReuseFixWithinMillis }
 
+  @RequiresPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
   private suspend fun requestFix(manager: LocationManager): Location? {
     val provider = enabledProviders(manager).firstOrNull() ?: return null
     return withTimeoutOrNull(FixTimeoutMillis) {
