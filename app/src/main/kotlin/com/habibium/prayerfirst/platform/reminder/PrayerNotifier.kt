@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.habibium.prayerfirst.R
@@ -20,9 +21,12 @@ internal class PrayerNotifier(private val context: Context) {
   private val manager = context.getSystemService(NotificationManager::class.java)
   private val format = PlatformFormat(context)
 
-  fun canPost(): Boolean =
-    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-      PackageManager.PERMISSION_GRANTED && manager.areNotificationsEnabled()
+  fun canPost(): Boolean {
+    if (!manager.areNotificationsEnabled()) return false
+    return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+      PackageManager.PERMISSION_GRANTED
+  }
 
   fun post(event: ReminderEvent, zone: ZoneId, now: Instant) {
     val prayer = event.prayer ?: return
