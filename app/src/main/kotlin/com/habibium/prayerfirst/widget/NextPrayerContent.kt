@@ -47,8 +47,9 @@ internal fun NextPrayerContent(state: WidgetState) {
       is WidgetState.Ready -> when {
         size.height >= NextPrayerWidget.Large.height && size.width >= NextPrayerWidget.Large.width -> Large(state)
         size.height >= NextPrayerWidget.Medium.height && size.width >= NextPrayerWidget.Medium.width -> Medium(state)
-        size.width >= NextPrayerWidget.Wide.width -> Wide(state)
-        else -> Small(state)
+        size.height >= NextPrayerWidget.Small.height && size.width >= NextPrayerWidget.Wide.width -> Wide(state)
+        size.height >= NextPrayerWidget.Small.height -> Small(state)
+        else -> Line(state, withCountdown = size.width >= NextPrayerWidget.WideLine.width)
       }
     }
   }
@@ -76,6 +77,23 @@ private fun NoLocation(compact: Boolean) {
         style = style(GlanceTheme.colors.onSurfaceVariant, 13, align = TextAlign.Center),
         maxLines = 2,
       )
+    }
+  }
+}
+
+@Composable
+private fun Line(state: WidgetState.Ready, withCountdown: Boolean) {
+  Row(
+    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp),
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Text(state.nextName, style = style(GlanceTheme.colors.primary, 14, FontWeight.Medium), maxLines = 1)
+    Spacer(GlanceModifier.width(8.dp))
+    Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, 16, FontWeight.Medium), maxLines = 1)
+    if (withCountdown) {
+      Spacer(GlanceModifier.width(8.dp))
+      Text(state.countdown, style = style(GlanceTheme.colors.onSurfaceVariant, 14), maxLines = 1)
     }
   }
 }
@@ -112,11 +130,11 @@ private fun Wide(state: WidgetState.Ready) {
 @Composable
 private fun Medium(state: WidgetState.Ready) {
   Column(
-    modifier = GlanceModifier.fillMaxSize().padding(16.dp),
+    modifier = GlanceModifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Text(state.nextName, style = style(GlanceTheme.colors.primary, 16, FontWeight.Medium), maxLines = 1)
-    Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, 32, FontWeight.Normal), maxLines = 1)
+    Text(state.nextTime, style = style(GlanceTheme.colors.onSurface, 30, FontWeight.Normal), maxLines = 1)
     Text(state.countdown, style = style(GlanceTheme.colors.onSurfaceVariant, 14), maxLines = 1)
     Spacer(GlanceModifier.defaultWeight())
     Text(state.hijriDate, style = style(GlanceTheme.colors.onSurfaceVariant, 12), maxLines = 1)
@@ -147,10 +165,10 @@ private fun Large(state: WidgetState.Ready) {
 private fun PrayerRow(row: WidgetState.Row, countdown: String?) {
   val background = if (row.isNext) GlanceTheme.colors.primaryContainer else null
   val content = if (row.isNext) GlanceTheme.colors.onPrimaryContainer else GlanceTheme.colors.onSurface
-  var modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)
+  var modifier = GlanceModifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp)
   if (background != null) {
     modifier = GlanceModifier.fillMaxWidth().background(background).cornerRadius(16.dp)
-      .padding(horizontal = 8.dp, vertical = 6.dp)
+      .padding(horizontal = 8.dp, vertical = 5.dp)
   }
   Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
     Text(row.name, style = style(content, 14, if (row.isNext) FontWeight.Medium else FontWeight.Normal), maxLines = 1)

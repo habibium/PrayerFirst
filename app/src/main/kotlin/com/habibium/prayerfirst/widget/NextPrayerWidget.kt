@@ -23,7 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class NextPrayerWidget : GlanceAppWidget() {
-  override val sizeMode = SizeMode.Responsive(setOf(Small, Wide, Medium, Large))
+  override val sizeMode = SizeMode.Responsive(setOf(Line, WideLine, Small, Wide, Medium, Large))
 
   override val previewSizeMode = SizeMode.Responsive(setOf(Medium, Large))
 
@@ -83,10 +83,12 @@ class NextPrayerWidget : GlanceAppWidget() {
   }
 
   companion object {
-    val Small = DpSize(57.dp, 40.dp)
-    val Wide = DpSize(240.dp, 40.dp)
-    val Medium = DpSize(130.dp, 102.dp)
-    val Large = DpSize(180.dp, 220.dp)
+    val Line = DpSize(57.dp, 40.dp)
+    val WideLine = DpSize(200.dp, 40.dp)
+    val Small = DpSize(57.dp, 64.dp)
+    val Wide = DpSize(240.dp, 64.dp)
+    val Medium = DpSize(130.dp, 120.dp)
+    val Large = DpSize(180.dp, 230.dp)
 
     private val PreviewLocation =
       SavedLocation("Makkah", 21.4266, 39.8256, "Asia/Riyadh", LocationSource.Manual)
