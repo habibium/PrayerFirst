@@ -11,9 +11,10 @@ Output format (UTF-8, LF, tab separated), read by platform/CityDatabase.kt:
   PFC1 <zones> <regions> <cities>     header
   <zone id>                           one line per IANA zone
   <region name>                       one line per admin1 region
-  name ascii arabic cc region lat lng zone population
+  name ascii english arabic cc region lat lng zone population
                                       one line per city, by population desc;
-                                      ascii is empty when equal to name, region
+                                      ascii is empty when equal to name, english
+                                      only set when it differs from both, region
                                       and zone are indices into the tables above
                                       (region empty when unknown).
 """
@@ -65,13 +66,13 @@ def clean(value):
     return value.replace("\t", " ").replace("\n", " ").strip()
 
 
-def load_arabic(zip_path, wanted_ids):
-    """Best 'ar' alternate name per geonameid: preferred > short > plain; skips historic/colloquial."""
-    best = {}
+def load_alternates(zip_path, wanted_ids, languages):
+    """Best alternate name per (language, geonameid): preferred > short > plain; skips historic/colloquial."""
+    best = {lang: {} for lang in languages}
     with zipfile.ZipFile(zip_path) as archive:
         with archive.open("alternateNamesV2.txt") as raw:
             for row in read_tsv(io.TextIOWrapper(raw, encoding="utf-8")):
-                if len(row) < 4 or row[2] != "ar" or row[1] not in wanted_ids:
+                if len(row) < 4 or row[2] not in best or row[1] not in wanted_ids:
                     continue
                 preferred, short, colloquial, historic = (row[i] if len(row) > i else "" for i in (4, 5, 6, 7))
                 valid_to = row[9] if len(row) > 9 else ""
@@ -81,27 +82,29 @@ def load_arabic(zip_path, wanted_ids):
                 if not name:
                     continue
                 score = (2 if preferred == "1" else 0) + (1 if short == "1" else 0)
-                current = best.get(row[1])
+                names = best[row[2]]
+                current = names.get(row[1])
                 if current is None or score > current[0]:
-                    best[row[1]] = (score, name)
-    return {gid: name for gid, (_, name) in best.items()}
+                    names[row[1]] = (score, name)
+    return {lang: {gid: name for gid, (_, name) in names.items()} for lang, names in best.items()}
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dump", required=True)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--no-arabic", action="store_true")
+    parser.add_argument("--no-alternates", action="store_true")
     args = parser.parse_args()
 
     admin1 = load_admin1(os.path.join(args.dump, "admin1CodesASCII.txt"))
     cities = load_cities(os.path.join(args.dump, "cities15000.txt"))
     cities.sort(key=lambda c: (-c["population"], c["ascii"]))
 
-    arabic = {}
+    arabic, english = {}, {}
     alt_zip = os.path.join(args.dump, "alternateNamesV2.zip")
-    if not args.no_arabic and os.path.exists(alt_zip):
-        arabic = load_arabic(alt_zip, {c["id"] for c in cities})
+    if not args.no_alternates and os.path.exists(alt_zip):
+        alternates = load_alternates(alt_zip, {c["id"] for c in cities}, ("ar", "en"))
+        arabic, english = alternates["ar"], alternates["en"]
 
     zones, zone_index = [], {}
     regions, region_index = [], {}
@@ -118,9 +121,13 @@ def main():
                 regions.append(region_name)
             region = str(region_index[region_name])
         ascii_name = "" if c["ascii"] == c["name"] else c["ascii"]
+        english_name = english.get(c["id"], "")
+        if english_name.casefold() in (c["name"].casefold(), c["ascii"].casefold()):
+            english_name = ""
         lines.append("\t".join([
             c["name"],
             ascii_name,
+            english_name,
             arabic.get(c["id"], ""),
             c["cc"],
             region,
@@ -140,7 +147,7 @@ def main():
             out.write(line + "\n")
 
     print(f"{len(lines)} cities, {len(zones)} zones, {len(regions)} regions, "
-          f"{len(arabic)} arabic names -> {args.out} ({os.path.getsize(args.out)} bytes)")
+          f"{len(arabic)} arabic and {sum(1 for l in lines if l.split(chr(9))[2])} english names -> {args.out} ({os.path.getsize(args.out)} bytes)")
 
 
 if __name__ == "__main__":
