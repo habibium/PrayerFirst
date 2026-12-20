@@ -79,6 +79,13 @@ val AsrMethod.labelRes: Int
   }
 
 @get:StringRes
+val AsrMethod.summaryRes: Int
+  get() = when (this) {
+    AsrMethod.Standard -> R.string.asr_standard_summary
+    AsrMethod.Hanafi -> R.string.asr_hanafi_summary
+  }
+
+@get:StringRes
 val HighLatitudeRule.labelRes: Int
   get() = when (this) {
     HighLatitudeRule.None -> R.string.high_latitude_none

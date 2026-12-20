@@ -60,6 +60,7 @@ import com.habibium.prayerfirst.ui.common.nameRes
 import com.habibium.prayerfirst.ui.common.notificationsAllowed
 import com.habibium.prayerfirst.ui.common.rememberNotificationPermissionRequest
 import com.habibium.prayerfirst.ui.common.segmentedShapes
+import com.habibium.prayerfirst.ui.common.summaryRes
 import com.habibium.prayerfirst.ui.location.LocatorStatus
 import com.habibium.prayerfirst.ui.location.rememberLocationPermissionRequest
 import com.habibium.prayerfirst.ui.preview.PreviewData
@@ -181,6 +182,7 @@ fun SettingsContent(
       )
       ChoiceRow(
         title = stringResource(R.string.settings_asr),
+        summary = stringResource(settings.asrMethod.summaryRes),
         icon = R.drawable.ic_wb_sunny,
         index = 1,
         count = 4,
