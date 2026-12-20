@@ -59,7 +59,8 @@ internal class AlarmReminderScheduler(
       if (location != null) {
         val staleAfter = if (canScheduleExactAlarms()) ReminderPlanner.StaleAfterExact else ReminderPlanner.StaleAfterInexact
         val events = withContext(Dispatchers.Default) { eventsAround(settings, now) }
-        for (event in ReminderPlanner.due(events, firedFor, now, staleAfter)) {
+        // Clamped so a clock nudged backwards still treats the fired event as due.
+        for (event in ReminderPlanner.due(events, firedFor, maxOf(now, firedFor), staleAfter)) {
           notifier.post(event, location.zone, now)
         }
       }
