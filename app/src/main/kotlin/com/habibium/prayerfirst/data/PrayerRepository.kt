@@ -3,9 +3,11 @@ package com.habibium.prayerfirst.data
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.PrayTimes
+import com.habibium.prayerfirst.core.Prayer
 import com.habibium.prayerfirst.core.PrayerTimes
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -24,7 +26,6 @@ data class DailySchedule(
   val settings: UserSettings,
   val location: SavedLocation,
   val date: LocalDate,
-  val hijriDate: HijriDate,
   val today: PrayerTimes,
   val tomorrow: PrayerTimes,
 )
@@ -39,6 +40,13 @@ class PrayerRepository(
     return PrayTimes.compute(date, location.coordinates, location.zone, settings.calculationParams)
   }
 
+  /** The Hijri date at [now]; with a location, the Islamic day turns over at that day's Maghrib. */
+  fun hijriDateAt(now: Instant, settings: UserSettings): HijriDate {
+    val moment = now.atZone(settings.location?.zone ?: clock.zone)
+    val maghrib = timesFor(moment.toLocalDate(), settings)?.get(Prayer.Maghrib)
+    return HijriCalendar.forMoment(moment, maghrib, settings.hijriAdjustmentDays)
+  }
+
   /** Emits null until a location is set; re-emits on settings change and at local midnight. */
   @OptIn(ExperimentalCoroutinesApi::class)
   val todaySchedule: Flow<DailySchedule?> = settingsRepository.settings
@@ -49,7 +57,6 @@ class PrayerRepository(
           settings = settings,
           location = location,
           date = date,
-          hijriDate = HijriCalendar.fromGregorian(date, settings.hijriAdjustmentDays),
           today = checkNotNull(timesFor(date, settings)),
           tomorrow = checkNotNull(timesFor(date.plusDays(1), settings)),
         )

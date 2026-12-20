@@ -65,13 +65,7 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
     0f
   }
 
-  // TODO: switch to HijriCalendar.forMoment once the engine provides it.
-  val maghrib = today[Prayer.Maghrib]
-  val hijriDate = if (maghrib != null && !now.isBefore(maghrib.toInstant())) {
-    HijriCalendar.fromGregorian(schedule.date.plusDays(1), schedule.settings.hijriAdjustmentDays)
-  } else {
-    schedule.hijriDate
-  }
+  val hijriDate = HijriCalendar.forMoment(now.atZone(today.zone), today[Prayer.Maghrib], schedule.settings.hijriAdjustmentDays)
 
   val minuteNow = now.truncatedTo(ChronoUnit.MINUTES)
   return TodayUiState.Ready(
