@@ -79,6 +79,7 @@ class NextPrayerWidget : GlanceAppWidget() {
       rows = model.schedule.map { (prayer, time) ->
         WidgetState.Row(format.prayerName(prayer), time?.let(format::time) ?: "—", prayer == model.next)
       },
+      upcoming = model.following.map { (prayer, time) -> WidgetState.Row(format.prayerName(prayer), format.time(time), isNext = false) },
     )
   }
 

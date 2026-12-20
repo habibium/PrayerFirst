@@ -12,6 +12,8 @@ sealed interface WidgetState {
     val hijriDate: String,
     val isTomorrow: Boolean,
     val rows: List<Row>,
+    /** The prayers after the next one, possibly into tomorrow. */
+    val upcoming: List<Row>,
   ) : WidgetState
 
   data class Row(val name: String, val time: String, val isNext: Boolean)
