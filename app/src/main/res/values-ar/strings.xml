@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Prayers -->
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_sunset">الغروب</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="prayer_midnight">منتصف الليل</string>
+    <string name="prayer_current">الوقت الحالي</string>
+    <string name="prayer_notification_toggle">إشعار %1$s</string>
+    <string name="time_unavailable">—</string>
+
+    <!-- Dates and durations -->
+    <string name="hijri_date">%1$s %2$s %3$s هـ</string>
+    <string-array name="hijri_months">
+        <item>محرم</item>
+        <item>صفر</item>
+        <item>ربيع الأول</item>
+        <item>ربيع الآخر</item>
+        <item>جمادى الأولى</item>
+        <item>جمادى الآخرة</item>
+        <item>رجب</item>
+        <item>شعبان</item>
+        <item>رمضان</item>
+        <item>شوال</item>
+        <item>ذو القعدة</item>
+        <item>ذو الحجة</item>
+    </string-array>
+    <plurals name="duration_hours">
+        <item quantity="zero">%s ساعة</item>
+        <item quantity="one">ساعة</item>
+        <item quantity="two">ساعتان</item>
+        <item quantity="few">%s ساعات</item>
+        <item quantity="many">%s ساعة</item>
+        <item quantity="other">%s ساعة</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="zero">%s دقيقة</item>
+        <item quantity="one">دقيقة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%s دقائق</item>
+        <item quantity="many">%s دقيقة</item>
+        <item quantity="other">%s دقيقة</item>
+    </plurals>
+    <string name="duration_hours_minutes">%1$s و%2$s</string>
+    <string name="countdown_in">بعد %1$s</string>
+    <string name="countdown_now">الآن</string>
+    <plurals name="days_until">
+        <item quantity="zero">بعد %s يوم</item>
+        <item quantity="one">بعد يوم</item>
+        <item quantity="two">بعد يومين</item>
+        <item quantity="few">بعد %s أيام</item>
+        <item quantity="many">بعد %s يومًا</item>
+        <item quantity="other">بعد %s يوم</item>
+    </plurals>
+    <string name="days_until_today">اليوم</string>
+    <string name="days_until_tomorrow">غدًا</string>
+
+    <!-- Common actions -->
+    <string name="action_back">رجوع</string>
+    <string name="action_continue">متابعة</string>
+    <string name="action_done">تم</string>
+    <string name="action_not_now">ليس الآن</string>
+    <string name="action_search_city">البحث عن مدينة</string>
+    <string name="action_use_my_location">استخدام موقعي</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_reset">إعادة الضبط</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">اليوم</string>
+    <string name="nav_calendar">التقويم</string>
+    <string name="nav_qibla">القبلة</string>
+
+    <!-- Today -->
+    <string name="hero_description">الصلاة القادمة %1$s الساعة %2$s، %3$s</string>
+    <string name="hero_tomorrow_prayer">%1$s غدًا</string>
+    <string name="hero_no_upcoming">لا توجد صلاة قادمة</string>
+    <string name="today_no_location_title">حدّد موقعك</string>
+    <string name="today_no_location_body">تعتمد مواقيت الصلاة على مكانك. اختر مدينة للبدء.</string>
+
+    <!-- Islamic events -->
+    <string name="event_islamic_new_year">رأس السنة الهجرية</string>
+    <string name="event_ashura">عاشوراء</string>
+    <string name="event_mawlid">المولد النبوي</string>
+    <string name="event_isra_miraj">الإسراء والمعراج</string>
+    <string name="event_mid_shaban">ليلة النصف من شعبان</string>
+    <string name="event_ramadan_start">أول أيام رمضان</string>
+    <string name="event_laylat_al_qadr">ليلة القدر</string>
+    <string name="event_eid_al_fitr">عيد الفطر</string>
+    <string name="event_day_of_arafah">يوم عرفة</string>
+    <string name="event_eid_al_adha">عيد الأضحى</string>
+
+    <!-- Calculation options -->
+    <string name="asr_standard">الجمهور</string>
+    <string name="asr_standard_summary">الشافعي والمالكي والحنبلي</string>
+    <string name="asr_hanafi">الحنفي</string>
+    <string name="asr_hanafi_summary">عصر متأخر، حين يصير ظل الشيء مثليه</string>
+    <string name="high_latitude_none">بدون</string>
+    <string name="high_latitude_night_middle">منتصف الليل</string>
+    <string name="high_latitude_one_seventh">سُبع الليل</string>
+    <string name="high_latitude_angle_based">حسب الزاوية</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_section_location">الموقع</string>
+    <string name="settings_location_current">الموقع الحالي</string>
+    <string name="settings_location_none">لم يُحدَّد موقع</string>
+    <string name="settings_use_current_location">استخدام الموقع الحالي</string>
+    <string name="settings_section_calculation">طريقة الحساب</string>
+    <string name="settings_method">طريقة الحساب</string>
+    <string name="settings_asr">وقت العصر</string>
+    <string name="settings_high_latitude">تعديل خطوط العرض العليا</string>
+    <string name="settings_high_latitude_body">طريقة تقدير الفجر والعشاء حين يستمر الشفق طوال الليل.</string>
+    <string name="settings_adjustments">تعديل يدوي</string>
+    <string name="settings_adjustments_none">بدون تعديل</string>
+    <plurals name="settings_adjustments_count">
+        <item quantity="zero">لم تُعدَّل أي صلاة</item>
+        <item quantity="one">عُدِّلت صلاة واحدة</item>
+        <item quantity="two">عُدِّلت صلاتان</item>
+        <item quantity="few">عُدِّلت %s صلوات</item>
+        <item quantity="many">عُدِّلت %s صلاة</item>
+        <item quantity="other">عُدِّلت %s صلاة</item>
+    </plurals>
+    <string name="settings_section_hijri">التاريخ الهجري</string>
+    <string name="settings_hijri_adjustment">تعديل التاريخ</string>
+    <string name="settings_hijri_decrease">يوم واحد قبل</string>
+    <string name="settings_hijri_increase">يوم واحد بعد</string>
+    <string name="settings_section_notifications">الإشعارات</string>
+    <string name="settings_notifications_off">الإشعارات متوقفة</string>
+    <string name="settings_notifications_off_summary">انقر للسماح بإشعارات مواقيت الصلاة</string>
+    <string name="settings_exact_alarms">السماح بالمنبهات الدقيقة</string>
+    <string name="settings_exact_alarms_summary">مطلوب لتصل الإشعارات في وقتها تمامًا</string>
+    <string name="settings_pre_reminder">تذكير قبل الصلاة</string>
+    <string name="settings_pre_reminder_off">إيقاف</string>
+    <string name="settings_pre_reminder_off_summary">بدون تذكير مسبق</string>
+    <plurals name="settings_pre_reminder_summary">
+        <item quantity="zero">قبل كل صلاة بـ%s دقيقة</item>
+        <item quantity="one">قبل كل صلاة بدقيقة</item>
+        <item quantity="two">قبل كل صلاة بدقيقتين</item>
+        <item quantity="few">قبل كل صلاة بـ%s دقائق</item>
+        <item quantity="many">قبل كل صلاة بـ%s دقيقة</item>
+        <item quantity="other">قبل كل صلاة بـ%s دقيقة</item>
+    </plurals>
+    <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_theme">السمة</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_dynamic_color">ألوان ديناميكية</string>
+    <string name="settings_dynamic_color_summary">استخدام ألوان الخلفية</string>
+    <string name="settings_section_language">اللغة</string>
+    <string name="settings_language">لغة التطبيق</string>
+    <string name="settings_section_about">حول</string>
+
+    <!-- Manual adjustments -->
+    <string name="adjustments_body">قدّم وقت الصلاة أو أخّره بضع دقائق ليطابق مسجدك.</string>
+    <string name="adjustments_none">كما هو محسوب</string>
+    <plurals name="adjustments_minutes">
+        <item quantity="zero">%s دقيقة</item>
+        <item quantity="one">%s دقيقة</item>
+        <item quantity="two">%s دقيقة</item>
+        <item quantity="few">%s دقائق</item>
+        <item quantity="many">%s دقيقة</item>
+        <item quantity="other">%s دقيقة</item>
+    </plurals>
+    <string name="adjustments_decrease">تقديم %1$s دقيقة واحدة</string>
+    <string name="adjustments_increase">تأخير %1$s دقيقة واحدة</string>
+
+    <!-- About -->
+    <string name="about_title">حول PrayerFirst</string>
+    <string name="about_summary">الإصدار والشكر والتراخيص</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_section_credits">شكر وتقدير</string>
+    <string name="about_prayer_times">مواقيت الصلاة</string>
+    <string name="about_prayer_times_credit">تُحسب بواسطة PrayTimes.org من تطوير حامد زرابي زاده، بترخيص MIT</string>
+    <string name="about_city_data">بيانات المدن</string>
+    <string name="about_city_data_credit">بيانات المدن: GeoNames ‏(CC BY 4.0)</string>
+    <string name="about_section_licenses">التراخيص</string>
+    <string name="about_font_license">رخصة الخطوط المفتوحة SIL ‏1.1</string>
+    <string name="about_icons_license">رخصة Apache ‏2.0</string>
+    <string name="about_view_source">عرض المصدر</string>
+
+    <!-- Qibla -->
+    <string name="compass_north">ش</string>
+    <string name="compass_east">ق</string>
+    <string name="compass_south">ج</string>
+    <string name="compass_west">غ</string>
+    <string name="qibla_degrees">%1$s°</string>
+    <string name="qibla_from_true_north">اتجاه القبلة من الشمال الحقيقي</string>
+    <string name="qibla_distance">%1$s كم إلى الكعبة</string>
+    <string name="qibla_waiting">أمسك هاتفك بشكل مستوٍ</string>
+    <string name="qibla_aligned">أنت متجه إلى القبلة</string>
+    <string name="qibla_turn_right">استدر يمينًا</string>
+    <string name="qibla_turn_left">استدر يسارًا</string>
+    <string name="qibla_calibrate_title">البوصلة تحتاج إلى معايرة</string>
+    <string name="qibla_calibrate_body">حرّك هاتفك على شكل الرقم 8 عدة مرات، بعيدًا عن المعادن والمغناطيس.</string>
+    <string name="qibla_no_sensor">لا يحتوي هذا الجهاز على بوصلة. اتجه %1$s باتجاه عقارب الساعة من الشمال الحقيقي.</string>
+    <string name="qibla_no_location_body">يعتمد اتجاه القبلة على مكانك. اختر مدينة للبدء.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_month_title">%1$s %2$s</string>
+    <string name="calendar_month_title_bilingual">%1$s · %2$s</string>
+    <string name="calendar_gregorian_span">%1$s – %2$s</string>
+    <string name="calendar_previous_month">الشهر السابق</string>
+    <string name="calendar_next_month">الشهر التالي</string>
+    <string name="calendar_go_to_today">اليوم</string>
+    <string name="calendar_today">اليوم</string>
+    <string name="calendar_this_month">هذا الشهر</string>
+    <string name="calendar_no_events_month">لا توجد مناسبات إسلامية هذا الشهر</string>
+    <string name="calendar_upcoming">المناسبات القادمة</string>
+    <string name="calendar_day_no_location">حدّد موقعًا لعرض مواقيت الصلاة لهذا اليوم.</string>
+
+    <!-- Onboarding -->
+    <string name="action_choose_city">اختيار مدينة</string>
+    <string name="action_allow_notifications">السماح بالإشعارات</string>
+    <string name="onboarding_welcome_title">مواقيت الصلاة أينما كنت</string>
+    <string name="onboarding_welcome_body">مواقيت دقيقة لكل صلاة، وتقويم هجري، واتجاه القبلة. ابدأ بتحديد موقعك.</string>
+    <string name="onboarding_location_denied">رُفض الوصول إلى الموقع. يمكنك اختيار مدينة بدلًا من ذلك.</string>
+    <string name="onboarding_location_unavailable">تعذّر تحديد موقعك. حاول مرة أخرى أو اختر مدينة.</string>
+    <string name="onboarding_method_title">طريقة الحساب</string>
+    <string name="onboarding_method_body">اخترنا الطريقة الأكثر استخدامًا في منطقة %1$s. يمكنك تغييرها في أي وقت من الإعدادات.</string>
+    <string name="onboarding_method_body_generic">اختر الطريقة التي يعتمدها مسجدك. يمكنك تغييرها في أي وقت من الإعدادات.</string>
+    <string name="onboarding_notifications_title">لا تفوّت أي صلاة</string>
+    <string name="onboarding_exact_alarms_title">في الوقت تمامًا</string>
+    <string name="onboarding_exact_alarms_body">اسمح بالمنبهات الدقيقة ليصل كل إشعار في دقيقة دخول الصلاة، لا بعدها بعشر دقائق.</string>
+    <string name="action_allow">سماح</string>
+    <string name="onboarding_notifications_body">تلقَّ إشعارًا عند كل وقت صلاة. يمكنك اختيار الصلوات من شاشة اليوم.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_suggested">مقترحة</string>
+    <string name="method_suggested_region">مقترحة لموقعك · %1$s</string>
+    <string name="method_mwl">رابطة العالم الإسلامي</string>
+    <string name="method_mwl_region">أوروبا والشرق الأقصى وأجزاء من أمريكا</string>
+    <string name="method_isna">الجمعية الإسلامية لأمريكا الشمالية</string>
+    <string name="method_isna_region">أمريكا الشمالية</string>
+    <string name="method_egypt">الهيئة المصرية العامة للمساحة</string>
+    <string name="method_egypt_region">أفريقيا وسوريا ولبنان وماليزيا</string>
+    <string name="method_makkah">جامعة أم القرى، مكة المكرمة</string>
+    <string name="method_makkah_region">شبه الجزيرة العربية</string>
+    <string name="method_karachi">جامعة العلوم الإسلامية، كراتشي</string>
+    <string name="method_karachi_region">باكستان وأفغانستان وبنغلاديش والهند</string>
+    <string name="method_tehran">معهد الجيوفيزياء، جامعة طهران</string>
+    <string name="method_tehran_region">إيران وأجزاء من أفغانستان</string>
+    <string name="method_jafari">الشيعة الإثنا عشرية، مؤسسة ليفا، قم</string>
+    <string name="method_jafari_region">بعض المجتمعات الشيعية حول العالم</string>
+    <string name="method_france">اتحاد المنظمات الإسلامية في فرنسا</string>
+    <string name="method_france_region">فرنسا</string>
+    <string name="method_russia">الإدارة الدينية لمسلمي روسيا</string>
+    <string name="method_russia_region">روسيا</string>
+    <string name="method_singapore">المجلس الإسلامي في سنغافورة</string>
+    <string name="method_singapore_region">سنغافورة وماليزيا وإندونيسيا</string>
+
+    <!-- City search -->
+    <string name="search_hint">ابحث عن مدينة</string>
+    <string name="search_idle_title">ابحث عن مدينتك</string>
+    <string name="search_idle_body">اكتب حرفين على الأقل من اسم المدينة.</string>
+    <string name="search_no_results_title">لم يُعثر على مدن</string>
+    <string name="search_no_results_body">تحقّق من الإملاء أو جرّب مدينة كبيرة قريبة.</string>
+    <string name="search_failed_title">البحث غير متاح</string>
+    <string name="search_failed_body">حدث خطأ أثناء البحث. حاول مرة أخرى بعد قليل.</string>
+</resources>

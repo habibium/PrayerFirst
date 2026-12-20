@@ -1,0 +1,36 @@
+package com.habibium.prayerfirst.ui.today
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.PrayerRepository
+import com.habibium.prayerfirst.data.SettingsRepository
+import com.habibium.prayerfirst.ui.common.minuteTicks
+import java.time.Clock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class TodayViewModel(
+  prayerRepository: PrayerRepository,
+  private val settingsRepository: SettingsRepository,
+  clock: Clock = Clock.systemDefaultZone(),
+) : ViewModel() {
+
+  val uiState: StateFlow<TodayUiState> =
+    combine(prayerRepository.todaySchedule, minuteTicks(clock)) { schedule, now ->
+      if (schedule == null) TodayUiState.NoLocation else buildTodayState(schedule, now)
+    }
+      .flowOn(Dispatchers.Default)
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState.Loading)
+
+  fun setNotificationEnabled(prayer: Prayer, enabled: Boolean) {
+    viewModelScope.launch {
+      settingsRepository.update { it.copy(notificationsEnabled = it.notificationsEnabled + (prayer to enabled)) }
+    }
+  }
+}

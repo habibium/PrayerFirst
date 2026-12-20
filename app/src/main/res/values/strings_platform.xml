@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="platform_prayer_fajr">Fajr</string>
+    <string name="platform_prayer_sunrise">Sunrise</string>
+    <string name="platform_prayer_dhuhr">Dhuhr</string>
+    <string name="platform_prayer_asr">Asr</string>
+    <string name="platform_prayer_sunset">Sunset</string>
+    <string name="platform_prayer_maghrib">Maghrib</string>
+    <string name="platform_prayer_isha">Isha</string>
+    <string name="platform_prayer_midnight">Midnight</string>
+
+    <string name="notification_channel_prayers">Prayer times</string>
+    <string name="notification_channel_prayers_description">Alerts when each prayer time begins</string>
+    <string name="notification_channel_reminders">Reminders</string>
+    <string name="notification_channel_reminders_description">Alerts a few minutes before a prayer time</string>
+    <string name="notification_prayer_text">It\'s time for %1$s · %2$s</string>
+    <string name="notification_sunrise_text">Sunrise · %1$s</string>
+    <plurals name="notification_reminder_title">
+        <item quantity="one">%1$s in %2$d minute</item>
+        <item quantity="other">%1$s in %2$d minutes</item>
+    </plurals>
+    <string name="notification_reminder_text">At %1$s</string>
+
+    <string name="widget_name">Next prayer</string>
+    <string name="widget_description">The next prayer time and the prayers after it, with the Hijri date when there is room</string>
+    <string name="widget_no_location">Set your location</string>
+    <string name="widget_no_location_hint">Open PrayerFirst to choose a city</string>
+    <string name="widget_next_now">now</string>
+    <string name="widget_next_in_minutes">in %1$d min</string>
+    <string name="widget_next_in_hours">in %1$d hr</string>
+    <string name="widget_next_in_hours_minutes">in %1$d hr %2$d min</string>
+    <string name="widget_preview_countdown">in 2 hr</string>
+    <string name="widget_tomorrow">Tomorrow</string>
+
+    <!-- For the UI's about/credits screen (GeoNames CC BY 4.0). -->
+    <string name="geonames_attribution" tools:ignore="UnusedResources">City data from GeoNames (geonames.org), CC BY 4.0</string>
+</resources>

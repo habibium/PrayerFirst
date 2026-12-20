@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PrayerFirst</string>
+
+    <!-- Prayers -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_sunset">Sunset</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_midnight">Midnight</string>
+    <string name="prayer_current">Current</string>
+    <string name="prayer_notification_toggle">Notification for %1$s</string>
+    <string name="time_unavailable">—</string>
+
+    <!-- Dates and durations -->
+    <string name="hijri_date">%1$s %2$s %3$s AH</string>
+    <string-array name="hijri_months">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabi\' al-Awwal</item>
+        <item>Rabi\' al-Thani</item>
+        <item>Jumada al-Ula</item>
+        <item>Jumada al-Akhirah</item>
+        <item>Rajab</item>
+        <item>Sha\'ban</item>
+        <item>Ramadan</item>
+        <item>Shawwal</item>
+        <item>Dhu al-Qa\'dah</item>
+        <item>Dhu al-Hijjah</item>
+    </string-array>
+    <plurals name="duration_hours">
+        <item quantity="one">%s hr</item>
+        <item quantity="other">%s hr</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%s min</item>
+        <item quantity="other">%s min</item>
+    </plurals>
+    <string name="duration_hours_minutes">%1$s %2$s</string>
+    <string name="countdown_in">in %1$s</string>
+    <string name="countdown_now">Now</string>
+    <plurals name="days_until">
+        <item quantity="one">in %s day</item>
+        <item quantity="other">in %s days</item>
+    </plurals>
+    <string name="days_until_today">Today</string>
+    <string name="days_until_tomorrow">Tomorrow</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Back</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_done">Done</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_search_city">Search city</string>
+    <string name="action_use_my_location">Use my location</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_reset">Reset</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">Today</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_qibla">Qibla</string>
+
+    <!-- Today -->
+    <string name="hero_description">Next prayer %1$s at %2$s, %3$s</string>
+    <string name="hero_tomorrow_prayer">%1$s tomorrow</string>
+    <string name="hero_no_upcoming">No upcoming prayer</string>
+    <string name="today_no_location_title">Set your location</string>
+    <string name="today_no_location_body">Prayer times depend on where you are. Choose a city to get started.</string>
+
+    <!-- Islamic events -->
+    <string name="event_islamic_new_year">Islamic New Year</string>
+    <string name="event_ashura">Ashura</string>
+    <string name="event_mawlid">Mawlid al-Nabi</string>
+    <string name="event_isra_miraj">Isra and Mi\'raj</string>
+    <string name="event_mid_shaban">Mid-Sha\'ban</string>
+    <string name="event_ramadan_start">First day of Ramadan</string>
+    <string name="event_laylat_al_qadr">Laylat al-Qadr</string>
+    <string name="event_eid_al_fitr">Eid al-Fitr</string>
+    <string name="event_day_of_arafah">Day of Arafah</string>
+    <string name="event_eid_al_adha">Eid al-Adha</string>
+
+    <!-- Calculation options -->
+    <string name="asr_standard">Standard</string>
+    <string name="asr_standard_summary">Shafi\'i, Maliki and Hanbali</string>
+    <string name="asr_hanafi">Hanafi</string>
+    <string name="asr_hanafi_summary">Later Asr, when shadows are twice the object\'s length</string>
+    <string name="high_latitude_none">None</string>
+    <string name="high_latitude_night_middle">Middle of the night</string>
+    <string name="high_latitude_one_seventh">One-seventh of the night</string>
+    <string name="high_latitude_angle_based">Angle-based</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_location">Location</string>
+    <string name="settings_location_current">Current location</string>
+    <string name="settings_location_none">No location set</string>
+    <string name="settings_use_current_location">Use current location</string>
+    <string name="settings_section_calculation">Calculation</string>
+    <string name="settings_method">Calculation method</string>
+    <string name="settings_asr">Asr time</string>
+    <string name="settings_high_latitude">High-latitude adjustment</string>
+    <string name="settings_high_latitude_body">How Fajr and Isha are estimated when twilight lasts all night.</string>
+    <string name="settings_adjustments">Manual adjustments</string>
+    <string name="settings_adjustments_none">No adjustments</string>
+    <plurals name="settings_adjustments_count">
+        <item quantity="one">%s prayer adjusted</item>
+        <item quantity="other">%s prayers adjusted</item>
+    </plurals>
+    <string name="settings_section_hijri">Hijri date</string>
+    <string name="settings_hijri_adjustment">Date adjustment</string>
+    <string name="settings_hijri_decrease">One day earlier</string>
+    <string name="settings_hijri_increase">One day later</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_notifications_off">Notifications are off</string>
+    <string name="settings_notifications_off_summary">Tap to allow prayer time notifications</string>
+    <string name="settings_exact_alarms">Allow exact alarms</string>
+    <string name="settings_exact_alarms_summary">Needed for notifications to arrive right on time</string>
+    <string name="settings_pre_reminder">Reminder before prayer</string>
+    <string name="settings_pre_reminder_off">Off</string>
+    <string name="settings_pre_reminder_off_summary">No early reminder</string>
+    <plurals name="settings_pre_reminder_summary">
+        <item quantity="one">%s minute before each prayer</item>
+        <item quantity="other">%s minutes before each prayer</item>
+    </plurals>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Dynamic color</string>
+    <string name="settings_dynamic_color_summary">Use colors from your wallpaper</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language">App language</string>
+    <string name="settings_section_about">About</string>
+
+    <!-- Manual adjustments -->
+    <string name="adjustments_body">Shift a prayer time by a few minutes to match your local mosque.</string>
+    <string name="adjustments_none">As calculated</string>
+    <plurals name="adjustments_minutes">
+        <item quantity="one">%s minute</item>
+        <item quantity="other">%s minutes</item>
+    </plurals>
+    <string name="adjustments_decrease">%1$s one minute earlier</string>
+    <string name="adjustments_increase">%1$s one minute later</string>
+
+    <!-- About -->
+    <string name="about_title">About PrayerFirst</string>
+    <string name="about_summary">Version, credits and licenses</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_section_credits">Credits</string>
+    <string name="about_prayer_times">Prayer times</string>
+    <string name="about_prayer_times_credit">Calculated with PrayTimes.org by Hamid Zarrabi-Zadeh, MIT License</string>
+    <string name="about_city_data">City data</string>
+    <string name="about_city_data_credit">City data: GeoNames (CC BY 4.0)</string>
+    <string name="about_section_licenses">Licenses</string>
+    <string name="about_font" translatable="false">Google Sans Flex</string>
+    <string name="about_font_license">SIL Open Font License 1.1</string>
+    <string name="about_icons" translatable="false">Material Symbols</string>
+    <string name="about_icons_license">Apache License 2.0</string>
+    <string name="about_view_source">View source</string>
+
+    <!-- Qibla -->
+    <string name="compass_north">N</string>
+    <string name="compass_east">E</string>
+    <string name="compass_south">S</string>
+    <string name="compass_west">W</string>
+    <string name="qibla_degrees">%1$s°</string>
+    <string name="qibla_from_true_north">Qibla direction from true north</string>
+    <string name="qibla_distance">%1$s km to the Kaaba</string>
+    <string name="qibla_waiting">Hold your phone flat</string>
+    <string name="qibla_aligned">You\'re facing the Qibla</string>
+    <string name="qibla_turn_right">Turn right</string>
+    <string name="qibla_turn_left">Turn left</string>
+    <string name="qibla_calibrate_title">Compass needs calibration</string>
+    <string name="qibla_calibrate_body">Move your phone in a figure 8 a few times, away from metal and magnets.</string>
+    <string name="qibla_no_sensor">This device has no compass. Face %1$s clockwise from true north.</string>
+    <string name="qibla_no_location_body">The Qibla direction depends on where you are. Choose a city to get started.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_month_title">%1$s %2$s</string>
+    <string name="calendar_month_title_bilingual">%1$s · %2$s</string>
+    <string name="calendar_gregorian_span">%1$s – %2$s</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_go_to_today">Today</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_this_month">This month</string>
+    <string name="calendar_no_events_month">No Islamic events this month</string>
+    <string name="calendar_upcoming">Upcoming</string>
+    <string name="calendar_day_no_location">Set a location to see prayer times for this day.</string>
+
+    <!-- Onboarding -->
+    <string name="action_choose_city">Choose a city</string>
+    <string name="action_allow_notifications">Allow notifications</string>
+    <string name="onboarding_welcome_title">Prayer times, wherever you are</string>
+    <string name="onboarding_welcome_body">Accurate times for every prayer, a Hijri calendar and the Qibla direction. Start by setting your location.</string>
+    <string name="onboarding_location_denied">Location access was denied. You can choose a city instead.</string>
+    <string name="onboarding_location_unavailable">Couldn\'t find your location. Try again or choose a city.</string>
+    <string name="onboarding_method_title">Calculation method</string>
+    <string name="onboarding_method_body">We picked the method most commonly used around %1$s. You can change it any time in Settings.</string>
+    <string name="onboarding_method_body_generic">Choose the method used by your local mosque. You can change it any time in Settings.</string>
+    <string name="onboarding_notifications_title">Never miss a prayer</string>
+    <string name="onboarding_exact_alarms_title">Right on time</string>
+    <string name="onboarding_exact_alarms_body">Allow exact alarms so each notification arrives at the minute the prayer begins, not up to ten minutes later.</string>
+    <string name="action_allow">Allow</string>
+    <string name="onboarding_notifications_body">Get a notification at each prayer time. You can choose which prayers notify you from the Today screen.</string>
+
+    <!-- Calculation methods -->
+    <string name="method_suggested">Suggested</string>
+    <string name="method_suggested_region">Suggested for your location · %1$s</string>
+    <string name="method_mwl">Muslim World League</string>
+    <string name="method_mwl_region">Europe, Far East, parts of America</string>
+    <string name="method_isna">Islamic Society of North America</string>
+    <string name="method_isna_region">North America</string>
+    <string name="method_egypt">Egyptian General Authority of Survey</string>
+    <string name="method_egypt_region">Africa, Syria, Lebanon, Malaysia</string>
+    <string name="method_makkah">Umm al-Qura University, Makkah</string>
+    <string name="method_makkah_region">Arabian Peninsula</string>
+    <string name="method_karachi">University of Islamic Sciences, Karachi</string>
+    <string name="method_karachi_region">Pakistan, Afghanistan, Bangladesh, India</string>
+    <string name="method_tehran">Institute of Geophysics, University of Tehran</string>
+    <string name="method_tehran_region">Iran, some of Afghanistan</string>
+    <string name="method_jafari">Shia Ithna-Ashari, Leva Institute, Qum</string>
+    <string name="method_jafari_region">Some Shia communities worldwide</string>
+    <string name="method_france">Union des Organisations Islamiques de France</string>
+    <string name="method_france_region">France</string>
+    <string name="method_russia">Spiritual Administration of Muslims of Russia</string>
+    <string name="method_russia_region">Russia</string>
+    <string name="method_singapore">Majlis Ugama Islam Singapura</string>
+    <string name="method_singapore_region">Singapore, Malaysia, Indonesia</string>
+
+    <!-- City search -->
+    <string name="search_hint">Search for a city</string>
+    <string name="search_idle_title">Find your city</string>
+    <string name="search_idle_body">Type at least two letters of a city name.</string>
+    <string name="search_no_results_title">No cities found</string>
+    <string name="search_no_results_body">Check the spelling or try a nearby larger city.</string>
+    <string name="search_failed_title">Search isn\'t available</string>
+    <string name="search_failed_body">Something went wrong while searching. Try again in a moment.</string>
+</resources>
