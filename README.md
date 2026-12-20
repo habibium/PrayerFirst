@@ -14,7 +14,10 @@ Prayer times and Hijri calendar for Android, written in Kotlin with Jetpack Comp
 ./gradlew test                    # JVM unit tests for all modules
 ./gradlew :app:assembleRelease    # R8-minified release APK (debug-signed for now)
 ./gradlew :app:lintDebug
+./gradlew :app:generateReleaseBaselineProfile   # needs a connected API 33+ device or emulator
 ```
+
+The generated baseline and startup profiles are committed under `app/src/release/generated/baselineProfiles`. Regenerate them after changing startup or the main screens; the generator in `baselineprofile/` walks through onboarding with "Dhaka" when the app has no data.
 
 ## Modules
 
@@ -26,6 +29,7 @@ app           Android app (minSdk 31, targetSdk 37).
   platform/   Location, geocoding, reminder alarms, widget updates: interfaces + implementations.
   ui/         Compose screens, navigation, components; ui/theme holds PrayerFirstTheme.
   widget/     Glance home screen widget.
+baselineprofile   Macrobenchmark generator for the app's baseline and startup profiles.
 ```
 
 Dependencies are wired by hand in `AppContainer`, created lazily by `PrayerFirstApplication`. Reach it from any `Context` with `context.appContainer`.
