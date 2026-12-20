@@ -203,6 +203,9 @@
     <string name="onboarding_method_body">We picked the method most commonly used around %1$s. You can change it any time in Settings.</string>
     <string name="onboarding_method_body_generic">Choose the method used by your local mosque. You can change it any time in Settings.</string>
     <string name="onboarding_notifications_title">Never miss a prayer</string>
+    <string name="onboarding_exact_alarms_title">Right on time</string>
+    <string name="onboarding_exact_alarms_body">Allow exact alarms so each notification arrives at the minute the prayer begins, not up to ten minutes later.</string>
+    <string name="action_allow">Allow</string>
     <string name="onboarding_notifications_body">Get a notification at each prayer time. You can choose which prayers notify you from the Today screen.</string>
 
     <!-- Calculation methods -->

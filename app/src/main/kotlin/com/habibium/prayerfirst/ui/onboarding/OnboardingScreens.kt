@@ -38,7 +38,11 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,6 +52,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.graphics.shapes.RoundedPolygon
@@ -60,6 +65,7 @@ import com.habibium.prayerfirst.ui.location.LocatorStatus
 import com.habibium.prayerfirst.ui.location.rememberLocationPermissionRequest
 import com.habibium.prayerfirst.ui.preview.PreviewTheme
 import com.habibium.prayerfirst.ui.preview.ScreenPreviews
+import com.habibium.prayerfirst.ui.settings.startActivitySafely
 import kotlinx.coroutines.launch
 
 @Composable
@@ -201,17 +207,13 @@ fun MethodStepContent(
 }
 
 @Composable
-fun NotificationStepScreen(onDone: () -> Unit) {
+fun NotificationStepScreen(onNeedsExactAlarms: () -> Unit, onDone: () -> Unit) {
   val viewModel = onboardingViewModel()
-  val scope = rememberCoroutineScope()
-  val finish: () -> Unit = {
-    scope.launch {
-      viewModel.complete()
-      onDone()
-    }
-  }
-  val requestPermission = rememberNotificationPermissionRequest { finish() }
-  NotificationStepContent(onAllow = requestPermission, onSkip = finish)
+  val reminderScheduler = LocalContext.current.appContainer.reminderScheduler
+  val finish = rememberFinishOnboarding(viewModel, onDone)
+  val next: () -> Unit = { if (reminderScheduler.canScheduleExactAlarms()) finish() else onNeedsExactAlarms() }
+  val requestPermission = rememberNotificationPermissionRequest { next() }
+  NotificationStepContent(onAllow = requestPermission, onSkip = next)
 }
 
 @Composable
@@ -227,6 +229,56 @@ fun NotificationStepContent(onAllow: () -> Unit, onSkip: () -> Unit) {
     Spacer(Modifier.height(12.dp))
     TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
       Text(stringResource(R.string.action_not_now), style = MaterialTheme.typography.titleMedium)
+    }
+  }
+}
+
+@Composable
+fun ExactAlarmStepScreen(onDone: () -> Unit) {
+  val viewModel = onboardingViewModel()
+  val context = LocalContext.current
+  val reminderScheduler = context.appContainer.reminderScheduler
+  val finish = rememberFinishOnboarding(viewModel, onDone)
+  LifecycleResumeEffect(reminderScheduler) {
+    if (reminderScheduler.canScheduleExactAlarms()) finish()
+    onPauseOrDispose {}
+  }
+  ExactAlarmStepContent(
+    onAllow = { reminderScheduler.exactAlarmSettingsIntent()?.let(context::startActivitySafely) ?: finish() },
+    onSkip = finish,
+  )
+}
+
+@Composable
+fun ExactAlarmStepContent(onAllow: () -> Unit, onSkip: () -> Unit) {
+  OnboardingLayout(
+    shape = MaterialShapes.Clover8Leaf,
+    icon = R.drawable.ic_alarm,
+    iconSize = 72,
+    title = stringResource(R.string.onboarding_exact_alarms_title),
+    body = stringResource(R.string.onboarding_exact_alarms_body),
+  ) {
+    LargeButton(onClick = onAllow) { Text(stringResource(R.string.action_allow)) }
+    Spacer(Modifier.height(12.dp))
+    TextButton(onClick = onSkip, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+      Text(stringResource(R.string.action_not_now), style = MaterialTheme.typography.titleMedium)
+    }
+  }
+}
+
+/** Marks onboarding complete once, however many times the returned action fires. */
+@Composable
+private fun rememberFinishOnboarding(viewModel: OnboardingViewModel, onDone: () -> Unit): () -> Unit {
+  val scope = rememberCoroutineScope()
+  val latestOnDone by rememberUpdatedState(onDone)
+  var finishing by remember { mutableStateOf(false) }
+  return {
+    if (!finishing) {
+      finishing = true
+      scope.launch {
+        viewModel.complete()
+        latestOnDone()
+      }
     }
   }
 }
@@ -329,4 +381,10 @@ private fun MethodStepPreview() {
 @Composable
 private fun NotificationStepPreview() {
   PreviewTheme { NotificationStepContent(onAllow = {}, onSkip = {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ExactAlarmStepPreview() {
+  PreviewTheme { ExactAlarmStepContent(onAllow = {}, onSkip = {}) }
 }

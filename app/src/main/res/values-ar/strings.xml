@@ -223,6 +223,9 @@
     <string name="onboarding_method_body">اخترنا الطريقة الأكثر استخدامًا في منطقة %1$s. يمكنك تغييرها في أي وقت من الإعدادات.</string>
     <string name="onboarding_method_body_generic">اختر الطريقة التي يعتمدها مسجدك. يمكنك تغييرها في أي وقت من الإعدادات.</string>
     <string name="onboarding_notifications_title">لا تفوّت أي صلاة</string>
+    <string name="onboarding_exact_alarms_title">في الوقت تمامًا</string>
+    <string name="onboarding_exact_alarms_body">اسمح بالمنبهات الدقيقة ليصل كل إشعار في دقيقة دخول الصلاة، لا بعدها بعشر دقائق.</string>
+    <string name="action_allow">سماح</string>
     <string name="onboarding_notifications_body">تلقَّ إشعارًا عند كل وقت صلاة. يمكنك اختيار الصلوات من شاشة اليوم.</string>
 
     <!-- Calculation methods -->

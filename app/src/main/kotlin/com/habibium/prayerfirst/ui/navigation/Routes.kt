@@ -13,6 +13,9 @@ data object OnboardingMethod : NavKey
 data object OnboardingNotifications : NavKey
 
 @Serializable
+data object OnboardingExactAlarms : NavKey
+
+@Serializable
 data class CitySearch(val fromOnboarding: Boolean) : NavKey
 
 @Serializable

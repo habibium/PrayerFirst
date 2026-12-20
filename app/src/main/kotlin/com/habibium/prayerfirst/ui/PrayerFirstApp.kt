@@ -29,11 +29,13 @@ import com.habibium.prayerfirst.ui.navigation.CalculationMethodPicker
 import com.habibium.prayerfirst.ui.navigation.CitySearch
 import com.habibium.prayerfirst.ui.navigation.Home
 import com.habibium.prayerfirst.ui.navigation.HomeScreen
+import com.habibium.prayerfirst.ui.navigation.OnboardingExactAlarms
 import com.habibium.prayerfirst.ui.navigation.OnboardingMethod
 import com.habibium.prayerfirst.ui.navigation.OnboardingNotifications
 import com.habibium.prayerfirst.ui.navigation.PrayerAdjustments
 import com.habibium.prayerfirst.ui.navigation.Settings
 import com.habibium.prayerfirst.ui.navigation.Welcome
+import com.habibium.prayerfirst.ui.onboarding.ExactAlarmStepScreen
 import com.habibium.prayerfirst.ui.onboarding.MethodStepScreen
 import com.habibium.prayerfirst.ui.onboarding.NotificationStepScreen
 import com.habibium.prayerfirst.ui.onboarding.WelcomeScreen
@@ -49,6 +51,10 @@ fun PrayerFirstApp(onboardingComplete: Boolean) {
     val backStack = rememberNavBackStack(if (onboardingComplete) Home else Welcome)
     val pop: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
     fun push(key: NavKey) = backStack.add(key)
+    fun finishOnboarding() {
+      backStack.clear()
+      backStack.add(Home)
+    }
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -74,12 +80,11 @@ fun PrayerFirstApp(onboardingComplete: Boolean) {
           entry<OnboardingMethod> { MethodStepScreen(onContinue = { push(OnboardingNotifications) }) }
           entry<OnboardingNotifications> {
             NotificationStepScreen(
-              onDone = {
-                backStack.clear()
-                backStack.add(Home)
-              },
+              onNeedsExactAlarms = { push(OnboardingExactAlarms) },
+              onDone = ::finishOnboarding,
             )
           }
+          entry<OnboardingExactAlarms> { ExactAlarmStepScreen(onDone = ::finishOnboarding) }
           entry<CitySearch> { key ->
             CitySearchScreen(
               fromOnboarding = key.fromOnboarding,
