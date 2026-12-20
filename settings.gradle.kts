@@ -34,3 +34,4 @@ rootProject.name = "PrayerFirst"
 
 include(":app")
 include(":core:prayer")
+include(":baselineprofile")
