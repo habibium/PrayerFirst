@@ -1,7 +1,6 @@
 package com.habibium.prayerfirst.ui.today
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.habibium.prayerfirst.R
+import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.data.DayPeriod
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.PeriodGlyph
@@ -46,7 +46,7 @@ private val InnerCorner = 6.dp
 
 /**
  * One period of the day, filled like a progress bar as its time passes. The fill turns amber and
- * then red as the period runs out; the current row morphs to a pill.
+ * then red as the period runs out.
  */
 @Composable
 fun PeriodTimeRow(
@@ -59,12 +59,10 @@ fun PeriodTimeRow(
 ) {
   val colors = MaterialTheme.colorScheme
   val warning = LocalWarningColors.current
-  val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
   val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
   val current = row.isCurrent
-  val pill = height / 2
-  val top by animateDpAsState(if (current) pill else if (index == 0) OuterCorner else InnerCorner, spatial, label = "top")
-  val bottom by animateDpAsState(if (current) pill else if (index == count - 1) OuterCorner else InnerCorner, spatial, label = "bottom")
+  val top = if (index == 0) OuterCorner else InnerCorner
+  val bottom = if (index == count - 1) OuterCorner else InnerCorner
   val fill by animateColorAsState(row.urgency.fill(colors, warning), effects, label = "fill")
   val accent by animateColorAsState(
     when {
@@ -116,7 +114,7 @@ fun PeriodTimeRow(
       .padding(start = 16.dp, end = 20.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    PeriodGlyph(row.period, accent, size = if (roomy) 28.dp else 24.dp)
+    PeriodGlyph(row.period, accent, size = if (roomy) 28.dp else 24.dp, alpha = if (row.isPast) 0.55f else 1f)
     Spacer(Modifier.width(14.dp))
     Column(Modifier.weight(1f)) {
       Text(
@@ -147,16 +145,26 @@ fun PeriodTimeRow(
   }
 }
 
-/** Time left while a period runs; otherwise only what the next row's start doesn't already say. */
+/** Time left while a period runs, then what the next row's start doesn't already say. */
 @Composable
 private fun detailText(row: PeriodRow, showsTimeLeft: Boolean): String? {
   val formatters = LocalFormatters.current
-  return when {
-    showsTimeLeft && row.minutesLeft != null && row.minutesLeft > 0 ->
-      stringResource(R.string.period_time_left, durationText(row.minutesLeft))
+  val timeLeft = if (showsTimeLeft && row.minutesLeft != null && row.minutesLeft > 0) {
+    stringResource(R.string.period_time_left, durationText(row.minutesLeft))
+  } else {
+    null
+  }
+  val about = when {
+    row.asrMethod == AsrMethod.Standard -> stringResource(R.string.asr_hint_standard)
+    row.asrMethod == AsrMethod.Hanafi -> stringResource(R.string.asr_hanafi)
+    timeLeft != null -> null
     row.period == DayPeriod.Isha && row.end != null -> stringResource(R.string.period_ends, formatters.time(row.end))
     row.period == DayPeriod.LastThird -> stringResource(R.string.period_last_third_detail)
     else -> null
+  }
+  return when {
+    about != null && timeLeft != null -> stringResource(R.string.detail_pair, timeLeft, about)
+    else -> about ?: timeLeft
   }
 }
 
