@@ -2,6 +2,7 @@ package com.habibium.prayerfirst.ui.today
 
 import androidx.compose.runtime.Immutable
 import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.Prayer
@@ -34,6 +35,8 @@ sealed interface TodayUiState {
     val progress: Float,
     val rows: List<PeriodRow>,
     val asr: AsrTimes,
+    /** Method choices for the prayers whose time depends on the method, keyed by their period. */
+    val methods: Map<DayPeriod, MethodChoice> = emptyMap(),
   ) : TodayUiState
 }
 
@@ -59,6 +62,8 @@ data class PeriodRow(
   val alerts: PeriodAlerts,
   /** Set on the Asr row only: the school whose shadow rule the time follows. */
   val asrMethod: AsrMethod? = null,
+  /** Set when this prayer follows its own method rather than the default. */
+  val methodOverride: CalculationMethod? = null,
 ) {
   val isPast: Boolean get() = !isCurrent && progress >= 1f
 
@@ -73,6 +78,15 @@ data class PeriodRow(
 }
 
 /** Today's Asr by both shadow rules, with the one the schedule uses. */
+/** [override] is null when the prayer follows [defaultMethod]; [times] is today's time under each method. */
+@Immutable
+data class MethodChoice(
+  val prayer: Prayer,
+  val defaultMethod: CalculationMethod,
+  val override: CalculationMethod?,
+  val times: Map<CalculationMethod, ZonedDateTime?>,
+)
+
 @Immutable
 data class AsrTimes(val selected: AsrMethod, val standard: ZonedDateTime?, val hanafi: ZonedDateTime?)
 
@@ -116,8 +130,15 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
     progress = progress,
     rows = DayPeriod.entries.map { period ->
       val window = lastNight.firstOrNull { it.period == period } ?: todayWindows.firstOrNull { it.period == period }
-      periodRow(period, window, now, schedule.settings.alertsFor(period)).copy(asrMethod = selectedAsr.takeIf { period == DayPeriod.Asr })
+      periodRow(period, window, now, schedule.settings.alertsFor(period)).copy(
+        asrMethod = selectedAsr.takeIf { period == DayPeriod.Asr },
+        methodOverride = period.prayer?.let { schedule.settings.methodOverrides[it] },
+      )
     },
+    methods = schedule.methodTimes.mapNotNull { (prayer, times) ->
+      val period = DayPeriod.entries.firstOrNull { it.prayer == prayer } ?: return@mapNotNull null
+      period to MethodChoice(prayer, schedule.settings.calculationMethod, schedule.settings.methodOverrides[prayer], times)
+    }.toMap(),
     asr = AsrTimes(
       selected = selectedAsr,
       standard = if (selectedAsr == AsrMethod.Standard) today[Prayer.Asr] else schedule.otherAsr,

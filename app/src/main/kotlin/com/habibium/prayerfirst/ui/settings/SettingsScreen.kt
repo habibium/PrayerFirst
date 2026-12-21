@@ -55,7 +55,6 @@ import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.Prayer
 import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.data.ThemeMode
-import com.habibium.prayerfirst.data.UserSettings
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.NavigationRow
 import com.habibium.prayerfirst.ui.common.RowIcon
@@ -74,6 +73,9 @@ import com.habibium.prayerfirst.ui.preview.PreviewData
 import com.habibium.prayerfirst.ui.preview.PreviewTheme
 import com.habibium.prayerfirst.ui.preview.ScreenPreviews
 import com.habibium.prayerfirst.data.DayPeriod
+import com.habibium.prayerfirst.data.UserSettings
+import com.habibium.prayerfirst.data.methodOverridesWith
+import com.habibium.prayerfirst.ui.common.MethodOverrideDialog
 import com.habibium.prayerfirst.data.PeriodAlerts
 import com.habibium.prayerfirst.ui.common.PeriodGlyph
 import com.habibium.prayerfirst.ui.today.PeriodAlertOptions
@@ -150,6 +152,7 @@ fun SettingsContent(
   val formatters = LocalFormatters.current
   var showHighLatitudeDialog by rememberSaveable { mutableStateOf(false) }
   var alertsPeriod by rememberSaveable { mutableStateOf<DayPeriod?>(null) }
+  var methodPrayer by rememberSaveable { mutableStateOf<Prayer?>(null) }
 
   SettingsScaffold(title = stringResource(R.string.settings_title), onBack = callbacks.onBack) {
     settingsSection("location", R.string.settings_section_location) {
@@ -189,14 +192,28 @@ fun SettingsContent(
         summary = stringResource(settings.calculationMethod.nameRes),
         icon = R.drawable.ic_calculate,
         onClick = callbacks.onOpenMethod,
-        shapes = segmentedShapes(0, 4),
+        shapes = segmentedShapes(0, CalculationRows),
       )
+      UserSettings.MethodDependentPrayers.forEachIndexed { index, prayer ->
+        val override = settings.methodOverrides[prayer]
+        val period = DayPeriod.entries.first { it.prayer == prayer }
+        SegmentedListItem(
+          onClick = { methodPrayer = prayer },
+          shapes = segmentedShapes(1 + index, CalculationRows),
+          leadingContent = { PeriodGlyph(period, LocalContentColor.current) },
+          supportingContent = {
+            Text(if (override == null) stringResource(R.string.method_same_as_default) else stringResource(override.nameRes))
+          },
+        ) {
+          Text(stringResource(R.string.settings_method_for, stringResource(prayer.labelRes)))
+        }
+      }
       ChoiceRow(
         title = stringResource(R.string.settings_asr),
         summary = stringResource(settings.asrMethod.summaryRes),
         icon = R.drawable.ic_wb_sunny,
-        index = 1,
-        count = 4,
+        index = 3,
+        count = CalculationRows,
       ) {
         ConnectedChoice(
           options = AsrMethod.entries,
@@ -210,7 +227,7 @@ fun SettingsContent(
         summary = stringResource(settings.highLatitudeRule.labelRes),
         icon = R.drawable.ic_public,
         onClick = { showHighLatitudeDialog = true },
-        shapes = segmentedShapes(2, 4),
+        shapes = segmentedShapes(4, CalculationRows),
       )
       val adjusted = settings.adjustmentMinutes.count { it.value != 0 }
       NavigationRow(
@@ -222,7 +239,7 @@ fun SettingsContent(
         },
         icon = R.drawable.ic_tune,
         onClick = callbacks.onOpenAdjustments,
-        shapes = segmentedShapes(3, 4),
+        shapes = segmentedShapes(5, CalculationRows),
       )
     }
 
@@ -328,6 +345,20 @@ fun SettingsContent(
     }
   }
 
+  methodPrayer?.let { prayer ->
+    MethodOverrideDialog(
+      prayer = prayer,
+      defaultMethod = settings.calculationMethod,
+      selected = settings.methodOverrides[prayer],
+      times = null,
+      onSelect = { method ->
+        callbacks.onUpdate { it.copy(methodOverrides = methodOverridesWith(it, prayer, method)) }
+        methodPrayer = null
+      },
+      onDismiss = { methodPrayer = null },
+    )
+  }
+
   alertsPeriod?.let { period ->
     AlertsSheet(
       period = period,
@@ -348,6 +379,9 @@ fun SettingsContent(
     )
   }
 }
+
+/** Default method, Fajr and Isha methods, Asr, high latitudes and adjustments. */
+private const val CalculationRows = 6
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
