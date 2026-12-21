@@ -6,6 +6,7 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
@@ -20,10 +21,12 @@ fun PrayerFirstTheme(
     darkTheme -> DarkColorScheme
     else -> LightColorScheme
   }
-  MaterialExpressiveTheme(
-    colorScheme = colorScheme,
-    motionScheme = MotionScheme.expressive(),
-    typography = PrayerFirstTypography,
-    content = content,
-  )
+  CompositionLocalProvider(LocalWarningColors provides if (darkTheme) DarkWarningColors else LightWarningColors) {
+    MaterialExpressiveTheme(
+      colorScheme = colorScheme,
+      motionScheme = MotionScheme.expressive(),
+      typography = PrayerFirstTypography,
+      content = content,
+    )
+  }
 }

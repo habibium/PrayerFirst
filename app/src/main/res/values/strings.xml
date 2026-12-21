@@ -11,9 +11,26 @@
     <string name="prayer_maghrib">Maghrib</string>
     <string name="prayer_isha">Isha</string>
     <string name="prayer_midnight">Midnight</string>
-    <string name="prayer_midnight_detail">End of Isha</string>
+    <string name="period_last_third">Qiyam</string>
+    <string name="period_last_third_detail">Last third of the night</string>
+    <string name="period_ends">Ends %1$s</string>
+    <string name="period_time_left">%1$s left</string>
+    <string name="today_date_line">%1$s · %2$s</string>
+    <string name="period_range">%1$s – %2$s</string>
+    <string name="period_open">Times and notifications</string>
+    <string name="asr_calculations">Asr calculation</string>
+    <string name="asr_in_use">Used for your prayer times</string>
+    <string name="alert_before_start">Before it starts</string>
+    <string name="alert_at_start">When it starts</string>
+    <string name="alert_before_end">Before it ends</string>
+    <string name="alert_before_start_summary">%1$s before</string>
+    <string name="alert_before_end_summary">%1$s before it ends at %2$s</string>
+    <string name="alert_before_end_short">%1$s before it ends</string>
+    <string name="alert_at_start_short">At its time</string>
+    <string name="alert_off">Off</string>
+    <string name="alert_off_summary">No notification</string>
+    <string name="list_separator">,\u0020</string>
     <string name="prayer_current">Current</string>
-    <string name="prayer_notification_toggle">Notification for %1$s</string>
     <string name="time_unavailable">—</string>
 
     <!-- Dates and durations -->
@@ -68,7 +85,6 @@
     <!-- Today -->
     <string name="hero_description">Next prayer %1$s at %2$s, %3$s</string>
     <string name="hero_tomorrow_prayer">%1$s tomorrow</string>
-    <string name="hero_hanafi_asr">%1$s · Hanafi</string>
     <string name="hero_no_upcoming">No upcoming prayer</string>
     <string name="today_no_location_title">Set your location</string>
     <string name="today_no_location_body">Prayer times depend on where you are. Choose a city to get started.</string>
@@ -90,8 +106,6 @@
     <string name="asr_standard_summary">Shafi\'i, Maliki and Hanbali</string>
     <string name="asr_hanafi">Hanafi</string>
     <string name="asr_hanafi_summary">Later Asr, when shadows are twice the object\'s length</string>
-    <string name="asr_both">Both</string>
-    <string name="asr_both_summary">Standard and Hanafi times side by side</string>
     <string name="high_latitude_none">None</string>
     <string name="high_latitude_night_middle">Middle of the night</string>
     <string name="high_latitude_one_seventh">One-seventh of the night</string>
@@ -123,13 +137,6 @@
     <string name="settings_notifications_off_summary">Tap to allow prayer time notifications</string>
     <string name="settings_exact_alarms">Allow exact alarms</string>
     <string name="settings_exact_alarms_summary">Needed for notifications to arrive right on time</string>
-    <string name="settings_pre_reminder">Reminder before prayer</string>
-    <string name="settings_pre_reminder_off">Off</string>
-    <string name="settings_pre_reminder_off_summary">No early reminder</string>
-    <plurals name="settings_pre_reminder_summary">
-        <item quantity="one">%s minute before each prayer</item>
-        <item quantity="other">%s minutes before each prayer</item>
-    </plurals>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_theme">Theme</string>
     <string name="theme_system">System</string>
@@ -211,7 +218,7 @@
     <string name="onboarding_exact_alarms_title">Right on time</string>
     <string name="onboarding_exact_alarms_body">Allow exact alarms so each notification arrives at the minute the prayer begins, not up to ten minutes later.</string>
     <string name="action_allow">Allow</string>
-    <string name="onboarding_notifications_body">Get a notification at each prayer time. You can choose which prayers notify you from the Today screen.</string>
+    <string name="onboarding_notifications_body">Get a notification at each prayer time. Tap any prayer on the Today screen to be reminded before it starts or before it ends.</string>
 
     <!-- Calculation methods -->
     <string name="method_suggested">Suggested</string>

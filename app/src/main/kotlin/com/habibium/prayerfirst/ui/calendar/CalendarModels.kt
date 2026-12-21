@@ -4,10 +4,9 @@ import androidx.compose.runtime.Immutable
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.IslamicEvent
-import com.habibium.prayerfirst.core.PrayerTimes
+import com.habibium.prayerfirst.data.PeriodWindow
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 @Immutable
@@ -45,8 +44,7 @@ data class DayDetails(
   val hijri: HijriDate,
   val events: List<IslamicEvent>,
   /** Null when no location is set. */
-  val times: PrayerTimes?,
-  val hanafiAsr: ZonedDateTime? = null,
+  val windows: List<PeriodWindow>?,
 )
 
 /** Hijri (year, month) [offset] months away from [base]. */

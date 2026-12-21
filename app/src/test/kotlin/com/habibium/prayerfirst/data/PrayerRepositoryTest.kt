@@ -1,6 +1,7 @@
 package com.habibium.prayerfirst.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.Prayer
@@ -10,7 +11,6 @@ import java.time.ZoneId
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -39,15 +39,25 @@ class PrayerRepositoryTest {
   }
 
   @Test
-  fun hanafiAsrOnlyWhenBothAreShown() = runTest {
+  fun otherAsrIsTheMethodNotInUse() = runTest {
     val repository = repository()
-    val both = settings.copy(asrMethod = AsrSetting.Both)
+    val hanafiSettings = settings.copy(asrMethod = AsrMethod.Hanafi)
     val standardAsr = checkNotNull(repository.timesFor(date, settings)?.get(Prayer.Asr))
-    val hanafiAsr = checkNotNull(repository.timesFor(date, settings.copy(asrMethod = AsrSetting.Hanafi))?.get(Prayer.Asr))
-    assertEquals(standardAsr, repository.timesFor(date, both)?.get(Prayer.Asr))
-    assertEquals(hanafiAsr, repository.hanafiAsrFor(date, both))
+    val hanafiAsr = checkNotNull(repository.timesFor(date, hanafiSettings)?.get(Prayer.Asr))
     assertTrue(hanafiAsr.isAfter(standardAsr))
-    assertNull(repository.hanafiAsrFor(date, settings))
-    assertNull(repository.hanafiAsrFor(date, settings.copy(asrMethod = AsrSetting.Hanafi)))
+    assertEquals(hanafiAsr, repository.otherAsrFor(date, settings))
+    assertEquals(standardAsr, repository.otherAsrFor(date, hanafiSettings))
+  }
+
+  @Test
+  fun windowsCoverTheDayAndItsNight() = runTest {
+    val repository = repository()
+    val windows = repository.windowsFor(date, settings)
+    assertEquals(DayPeriod.entries, windows.map { it.period })
+    val today = checkNotNull(repository.timesFor(date, settings))
+    val tomorrow = checkNotNull(repository.timesFor(date.plusDays(1), settings))
+    assertEquals(today[Prayer.Sunrise], windows.first().end)
+    assertEquals(tomorrow[Prayer.Fajr], windows.last().end)
+    windows.zipWithNext { a, b -> assertTrue(!b.start.isBefore(a.start)) }
   }
 }

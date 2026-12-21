@@ -53,7 +53,12 @@ private object Keys {
 
   fun adjustment(prayer: Prayer) = intPreferencesKey("adjustment_${prayer.name}")
 
-  fun notification(prayer: Prayer) = booleanPreferencesKey("notification_${prayer.name}")
+  // Named after the period so values saved when alerts were per prayer still apply.
+  fun notification(period: DayPeriod) = booleanPreferencesKey("notification_${period.name}")
+
+  fun beforeStart(period: DayPeriod) = intPreferencesKey("before_start_${period.name}")
+
+  fun beforeEnd(period: DayPeriod) = intPreferencesKey("before_end_${period.name}")
 }
 
 private inline fun <reified E : Enum<E>> Preferences.enumOrDefault(key: Preferences.Key<String>, default: E): E =
@@ -88,10 +93,16 @@ private fun Preferences.toUserSettings(): UserSettings {
       .toMap(),
     hijriAdjustmentDays = (this[Keys.HijriAdjustmentDays] ?: defaults.hijriAdjustmentDays)
       .coerceIn(UserSettings.HijriAdjustmentRange),
-    notificationsEnabled = Prayer.entries.associateWith { prayer ->
-      this[Keys.notification(prayer)] ?: defaults.isNotificationEnabled(prayer)
+    alerts = DayPeriod.entries.associateWith { period ->
+      val atStart = this[Keys.notification(period)] ?: defaults.alertsFor(period).atStart
+      // The old app-wide reminder applied before every prayer that notified.
+      val legacyBefore = this[Keys.PreReminderMinutes]?.takeIf { atStart } ?: 0
+      PeriodAlerts(
+        atStart = atStart,
+        beforeStart = this[Keys.beforeStart(period)] ?: legacyBefore,
+        beforeEnd = this[Keys.beforeEnd(period)] ?: 0,
+      )
     },
-    preReminderMinutes = this[Keys.PreReminderMinutes] ?: defaults.preReminderMinutes,
     themeMode = enumOrDefault(Keys.ThemeMode, defaults.themeMode),
     useDynamicColor = this[Keys.UseDynamicColor] ?: defaults.useDynamicColor,
     onboardingComplete = this[Keys.OnboardingComplete] ?: defaults.onboardingComplete,
@@ -121,10 +132,15 @@ private fun MutablePreferences.write(settings: UserSettings) {
   for (prayer in Prayer.entries) {
     val minutes = settings.adjustmentMinutes[prayer]
     if (minutes == null || minutes == 0) remove(Keys.adjustment(prayer)) else this[Keys.adjustment(prayer)] = minutes
-    this[Keys.notification(prayer)] = settings.isNotificationEnabled(prayer)
+  }
+  for (period in DayPeriod.entries) {
+    val alerts = settings.alertsFor(period)
+    this[Keys.notification(period)] = alerts.atStart
+    this[Keys.beforeStart(period)] = alerts.beforeStart
+    this[Keys.beforeEnd(period)] = alerts.beforeEnd
   }
   this[Keys.HijriAdjustmentDays] = settings.hijriAdjustmentDays.coerceIn(UserSettings.HijriAdjustmentRange)
-  this[Keys.PreReminderMinutes] = settings.preReminderMinutes
+  remove(Keys.PreReminderMinutes)
   this[Keys.ThemeMode] = settings.themeMode.name
   this[Keys.UseDynamicColor] = settings.useDynamicColor
   this[Keys.OnboardingComplete] = settings.onboardingComplete

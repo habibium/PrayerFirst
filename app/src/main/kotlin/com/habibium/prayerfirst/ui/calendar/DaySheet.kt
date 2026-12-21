@@ -29,8 +29,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.IslamicEvent
-import com.habibium.prayerfirst.core.Prayer
-import com.habibium.prayerfirst.ui.common.BothAsrTimes
+import com.habibium.prayerfirst.ui.common.PeriodGlyph
+import com.habibium.prayerfirst.data.DayPeriod
+import com.habibium.prayerfirst.data.periodWindows
 import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.SegmentedColumn
 import com.habibium.prayerfirst.ui.common.hijriDateText
@@ -38,7 +39,6 @@ import com.habibium.prayerfirst.ui.common.labelRes
 import com.habibium.prayerfirst.ui.common.segmentedShapes
 import com.habibium.prayerfirst.ui.preview.PreviewData
 import com.habibium.prayerfirst.ui.preview.PreviewTheme
-import com.habibium.prayerfirst.ui.today.ScheduleRows
 import androidx.compose.material3.SegmentedListItem
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,37 +78,33 @@ fun DayDetailsContent(details: DayDetails, modifier: Modifier = Modifier) {
       details.events.forEach { EventBadge(it) }
     }
     Spacer(Modifier.height(24.dp))
-    val times = details.times
-    if (times == null) {
+    val windows = details.windows
+    if (windows == null) {
       Text(
         text = stringResource(R.string.calendar_day_no_location),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
     } else {
-      val rows = ScheduleRows
       SegmentedColumn {
-        rows.forEachIndexed { index, prayer ->
+        windows.forEachIndexed { index, window ->
           SegmentedListItem(
-            shapes = segmentedShapes(index, rows.size),
+            shapes = segmentedShapes(index, windows.size),
             colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            trailingContent = {
-              val time = times[prayer]?.let(formatters::time) ?: stringResource(R.string.time_unavailable)
-              val hanafiAsr = details.hanafiAsr.takeIf { prayer == Prayer.Asr }
-              if (hanafiAsr != null) {
-                BothAsrTimes(standard = time, hanafi = formatters.time(hanafiAsr), content = LocalContentColor.current)
-              } else {
-                Text(text = time, style = MaterialTheme.typography.titleMedium)
+            leadingContent = { PeriodGlyph(window.period, LocalContentColor.current) },
+            trailingContent = { Text(formatters.time(window.start), style = MaterialTheme.typography.titleMedium) },
+            supportingContent = when (window.period) {
+              DayPeriod.Isha -> {
+                { Text(stringResource(R.string.period_ends, formatters.time(window.end))) }
               }
-            },
-            supportingContent = if (prayer == Prayer.Midnight) {
-              { Text(stringResource(R.string.prayer_midnight_detail)) }
-            } else {
-              null
+              DayPeriod.LastThird -> {
+                { Text(stringResource(R.string.period_last_third_detail)) }
+              }
+              else -> null
             },
             modifier = Modifier.semantics(mergeDescendants = true) {},
           ) {
-            Text(stringResource(prayer.labelRes), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(window.period.labelRes), style = MaterialTheme.typography.titleMedium)
           }
         }
       }
@@ -139,7 +135,7 @@ private fun DayDetailsPreview() {
   PreviewTheme {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
       DayDetailsContent(
-        DayDetails(PreviewData.date, PreviewData.hijriDate, listOf(IslamicEvent.IsraMiraj), PreviewData.times()),
+        DayDetails(PreviewData.date, PreviewData.hijriDate, listOf(IslamicEvent.IsraMiraj), periodWindows(PreviewData.times(), PreviewData.times(PreviewData.date.plusDays(1)))),
         Modifier.padding(top = 24.dp),
       )
     }

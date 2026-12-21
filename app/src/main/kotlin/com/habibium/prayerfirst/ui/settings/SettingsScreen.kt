@@ -16,6 +16,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -46,7 +53,7 @@ import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.appContainer
 import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.Prayer
-import com.habibium.prayerfirst.data.AsrSetting
+import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.data.ThemeMode
 import com.habibium.prayerfirst.data.UserSettings
 import com.habibium.prayerfirst.ui.common.LocalFormatters
@@ -66,9 +73,12 @@ import com.habibium.prayerfirst.ui.location.rememberLocationPermissionRequest
 import com.habibium.prayerfirst.ui.preview.PreviewData
 import com.habibium.prayerfirst.ui.preview.PreviewTheme
 import com.habibium.prayerfirst.ui.preview.ScreenPreviews
-import com.habibium.prayerfirst.ui.today.DisplayedPrayers
+import com.habibium.prayerfirst.data.DayPeriod
+import com.habibium.prayerfirst.data.PeriodAlerts
+import com.habibium.prayerfirst.ui.common.PeriodGlyph
+import com.habibium.prayerfirst.ui.today.PeriodAlertOptions
+import com.habibium.prayerfirst.ui.today.alertsSummary
 
-val PreReminderOptions = listOf(0, 5, 10, 15, 30)
 
 class SettingsCallbacks(
   val onBack: () -> Unit,
@@ -139,6 +149,7 @@ fun SettingsContent(
   val settings = state.settings
   val formatters = LocalFormatters.current
   var showHighLatitudeDialog by rememberSaveable { mutableStateOf(false) }
+  var alertsPeriod by rememberSaveable { mutableStateOf<DayPeriod?>(null) }
 
   SettingsScaffold(title = stringResource(R.string.settings_title), onBack = callbacks.onBack) {
     settingsSection("location", R.string.settings_section_location) {
@@ -188,7 +199,7 @@ fun SettingsContent(
         count = 4,
       ) {
         ConnectedChoice(
-          options = AsrSetting.entries,
+          options = AsrMethod.entries,
           selected = settings.asrMethod,
           onSelect = { method -> callbacks.onUpdate { it.copy(asrMethod = method) } },
           label = { stringResource(it.labelRes) },
@@ -239,8 +250,7 @@ fun SettingsContent(
       if (!notificationsAllowed) "notifications" else null,
       if (exactAlarmsNeeded) "exact" else null,
     )
-    val toggleCount = DisplayedPrayers.size
-    val notificationRowCount = fixRows.size + toggleCount + 1
+    val notificationRowCount = fixRows.size + DayPeriod.entries.size
     settingsSection("notifications", R.string.settings_section_notifications) {
       fixRows.forEachIndexed { index, row ->
         val isNotifications = row == "notifications"
@@ -264,32 +274,15 @@ fun SettingsContent(
           )
         }
       }
-      DisplayedPrayers.forEachIndexed { index, prayer ->
-        SwitchRow(
-          title = stringResource(prayer.labelRes),
-          checked = settings.isNotificationEnabled(prayer),
-          onCheckedChange = { enabled -> callbacks.onUpdate { it.copy(notificationsEnabled = it.notificationsEnabled + (prayer to enabled)) } },
+      DayPeriod.entries.forEachIndexed { index, period ->
+        SegmentedListItem(
+          onClick = { alertsPeriod = period },
           shapes = segmentedShapes(fixRows.size + index, notificationRowCount),
-          icon = if (prayer == Prayer.Sunrise) R.drawable.ic_wb_twilight else R.drawable.ic_notifications,
-        )
-      }
-      ChoiceRow(
-        title = stringResource(R.string.settings_pre_reminder),
-        summary = if (settings.preReminderMinutes == 0) {
-          stringResource(R.string.settings_pre_reminder_off_summary)
-        } else {
-          pluralStringResource(R.plurals.settings_pre_reminder_summary, settings.preReminderMinutes, formatters.number(settings.preReminderMinutes))
-        },
-        icon = R.drawable.ic_alarm,
-        index = notificationRowCount - 1,
-        count = notificationRowCount,
-      ) {
-        ConnectedChoice(
-          options = PreReminderOptions,
-          selected = settings.preReminderMinutes.takeIf { it in PreReminderOptions } ?: 0,
-          onSelect = { minutes -> callbacks.onUpdate { it.copy(preReminderMinutes = minutes) } },
-          label = { if (it == 0) stringResource(R.string.settings_pre_reminder_off) else formatters.number(it) },
-        )
+          leadingContent = { PeriodGlyph(period, LocalContentColor.current) },
+          supportingContent = { Text(alertsSummary(period, settings.alertsFor(period))) },
+        ) {
+          Text(stringResource(period.labelRes))
+        }
       }
     }
 
@@ -335,6 +328,15 @@ fun SettingsContent(
     }
   }
 
+  alertsPeriod?.let { period ->
+    AlertsSheet(
+      period = period,
+      alerts = settings.alertsFor(period),
+      onChange = { alerts -> callbacks.onUpdate { it.copy(alerts = it.alerts + (period to alerts)) } },
+      onDismiss = { alertsPeriod = null },
+    )
+  }
+
   if (showHighLatitudeDialog) {
     HighLatitudeDialog(
       selected = settings.highLatitudeRule,
@@ -344,6 +346,22 @@ fun SettingsContent(
       },
       onDismiss = { showHighLatitudeDialog = false },
     )
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AlertsSheet(period: DayPeriod, alerts: PeriodAlerts, onChange: (PeriodAlerts) -> Unit, onDismiss: () -> Unit) {
+  ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp)) {
+      Row(Modifier.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        PeriodGlyph(period, MaterialTheme.colorScheme.primary, size = 32.dp)
+        Spacer(Modifier.width(16.dp))
+        Text(stringResource(period.labelRes), style = MaterialTheme.typography.headlineSmall)
+      }
+      Spacer(Modifier.height(8.dp))
+      PeriodAlertOptions(period, alerts, start = null, end = null, onChange = onChange)
+    }
   }
 }
 
@@ -434,7 +452,7 @@ private fun Context.openAppLanguageSettings() {
 private fun SettingsPreview() {
   PreviewTheme {
     SettingsContent(
-      state = SettingsUiState(PreviewData.settings.copy(preReminderMinutes = 10), LocatorStatus.Idle, PreviewData.hijriDate),
+      state = SettingsUiState(PreviewData.settings, LocatorStatus.Idle, PreviewData.hijriDate),
       notificationsAllowed = false,
       exactAlarmsNeeded = false,
       callbacks = SettingsCallbacks({}, {}, {}, {}, {}, {}, {}, {}, {}, {}),

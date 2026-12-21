@@ -95,7 +95,8 @@ internal class AlarmReminderScheduler(
   private fun eventsAround(settings: UserSettings, instant: Instant): List<ReminderEvent> {
     val zone = settings.location?.zone ?: return emptyList()
     val today = instant.atZone(zone).toLocalDate()
-    val days: List<PrayerTimes> = (-1L..1L).mapNotNull { prayerRepository.timesFor(today.plusDays(it), settings) }
+    // One day past tomorrow so tomorrow's night, and its alerts, have an end.
+    val days: List<PrayerTimes> = (-1L..2L).mapNotNull { prayerRepository.timesFor(today.plusDays(it), settings) }
     return ReminderPlanner.events(days, settings)
   }
 

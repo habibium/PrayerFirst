@@ -8,11 +8,12 @@
     <string name="platform_prayer_maghrib">المغرب</string>
     <string name="platform_prayer_isha">العشاء</string>
     <string name="platform_prayer_midnight">منتصف الليل</string>
+    <string name="platform_period_last_third">القيام</string>
 
     <string name="notification_channel_prayers">مواقيت الصلاة</string>
     <string name="notification_channel_prayers_description">تنبيه عند دخول وقت كل صلاة</string>
     <string name="notification_channel_reminders">التذكيرات</string>
-    <string name="notification_channel_reminders_description">تنبيه قبل وقت الصلاة ببضع دقائق</string>
+    <string name="notification_channel_reminders_description">تنبيه قبل دخول وقت الصلاة أو خروجه ببضع دقائق</string>
     <string name="notification_prayer_text">حان وقت صلاة %1$s · %2$s</string>
     <string name="notification_sunrise_text">الشروق · %1$s</string>
     <plurals name="notification_reminder_title">
@@ -24,6 +25,15 @@
         <item quantity="other">%1$s بعد %2$d دقيقة</item>
     </plurals>
     <string name="notification_reminder_text">في %1$s</string>
+    <plurals name="notification_end_reminder_title">
+        <item quantity="zero">ينتهي وقت %1$s بعد %2$d دقيقة</item>
+        <item quantity="one">ينتهي وقت %1$s بعد دقيقة</item>
+        <item quantity="two">ينتهي وقت %1$s بعد دقيقتين</item>
+        <item quantity="few">ينتهي وقت %1$s بعد %2$d دقائق</item>
+        <item quantity="many">ينتهي وقت %1$s بعد %2$d دقيقة</item>
+        <item quantity="other">ينتهي وقت %1$s بعد %2$d دقيقة</item>
+    </plurals>
+    <string name="notification_end_reminder_text">ينتهي عند %1$s</string>
 
     <string name="widget_name">الصلاة القادمة</string>
     <string name="widget_description">وقت الصلاة القادمة والصلوات التي تليها، مع التاريخ الهجري حين تتسع المساحة</string>

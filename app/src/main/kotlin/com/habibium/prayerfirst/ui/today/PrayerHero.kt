@@ -10,10 +10,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.Dp
+import com.habibium.prayerfirst.data.DayPeriod
+import com.habibium.prayerfirst.ui.common.PeriodGlyph
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +51,7 @@ import com.habibium.prayerfirst.core.Prayer
 
 /** Clock-timer style hero: next prayer inside a cookie shape, ringed by window progress. */
 @Composable
-fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier) {
+fun PrayerHero(next: NextPrayer?, progress: Float, size: Dp, modifier: Modifier = Modifier) {
   val colors = MaterialTheme.colorScheme
   val animatedProgress by animateFloatAsState(
     targetValue = progress,
@@ -53,7 +59,8 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
     label = "windowProgress",
   )
   val density = LocalDensity.current
-  val stroke = with(density) { Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round) }
+  val scale = size / HeroDesignSize
+  val stroke = with(density) { Stroke(width = (10.dp * scale).coerceAtLeast(6.dp).toPx(), cap = StrokeCap.Round) }
   val description = next?.let {
     stringResource(
       R.string.hero_description,
@@ -65,8 +72,7 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
 
   Box(
     modifier = modifier
-      .widthIn(max = 340.dp)
-      .aspectRatio(1f)
+      .size(size)
       .clearAndSetSemantics { contentDescription = description },
     contentAlignment = Alignment.Center,
   ) {
@@ -84,7 +90,7 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
     Box(
       modifier = Modifier
         .fillMaxSize()
-        .padding(26.dp)
+        .padding(26.dp * scale)
         .background(colors.primaryContainer, MaterialShapes.Cookie12Sided.toShape()),
       contentAlignment = Alignment.Center,
     ) {
@@ -92,30 +98,26 @@ fun PrayerHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier
       val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
       AnimatedContent(
         targetState = next,
-        contentKey = { Triple(it?.prayer, it?.isTomorrow, it?.isHanafiAsr) },
+        contentKey = { it?.prayer to it?.isTomorrow },
         transitionSpec = {
           (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.9f)).togetherWith(fadeOut(exitSpec))
         },
         label = "nextPrayer",
       ) { target ->
-        HeroText(target)
+        HeroText(target, scale)
       }
     }
   }
 }
 
 @Composable
-private fun heroName(next: NextPrayer): String {
+internal fun heroName(next: NextPrayer): String {
   val name = stringResource(next.prayer.labelRes)
-  return when {
-    next.isTomorrow -> stringResource(R.string.hero_tomorrow_prayer, name)
-    next.isHanafiAsr -> stringResource(R.string.hero_hanafi_asr, name)
-    else -> name
-  }
+  return if (next.isTomorrow) stringResource(R.string.hero_tomorrow_prayer, name) else name
 }
 
 @Composable
-private fun HeroText(next: NextPrayer?) {
+private fun HeroText(next: NextPrayer?, scale: Float) {
   val colors = MaterialTheme.colorScheme
   val formatters = LocalFormatters.current
   Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -130,26 +132,77 @@ private fun HeroText(next: NextPrayer?) {
     }
     Text(
       text = heroName(next),
-      style = MaterialTheme.typography.titleLargeEmphasized,
+      style = MaterialTheme.typography.titleLargeEmphasized.let { it.copy(fontSize = it.fontSize * scale.coerceAtLeast(0.75f)) },
       color = colors.onPrimaryContainer,
       textAlign = TextAlign.Center,
     )
     Text(
-      text = formatters.time(next.time, markerSize = 28.sp),
+      text = formatters.time(next.time, markerSize = 28.sp * scale),
       style = MaterialTheme.typography.displayLarge.copy(
         fontFamily = GoogleSansFlexRounded,
         fontWeight = FontWeight.Medium,
-        fontSize = 60.sp,
-        lineHeight = 64.sp,
+        fontSize = 60.sp * scale,
+        lineHeight = 64.sp * scale,
       ),
       color = colors.onPrimaryContainer,
       maxLines = 1,
     )
     Text(
       text = countdownText(next.minutesUntil),
-      style = MaterialTheme.typography.titleMedium,
+      style = MaterialTheme.typography.titleMedium.let { it.copy(fontSize = it.fontSize * scale.coerceAtLeast(0.8f)) },
       color = colors.onPrimaryContainer.copy(alpha = 0.8f),
       textAlign = TextAlign.Center,
+    )
+  }
+}
+
+/** The ring and text are laid out for this size and scale with it. */
+private val HeroDesignSize = 300.dp
+
+/** A single line of hero for screens too short for the ring: glyph, name, time and countdown. */
+@Composable
+fun CompactHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier) {
+  val colors = MaterialTheme.colorScheme
+  val formatters = LocalFormatters.current
+  val animatedProgress by animateFloatAsState(progress, MaterialTheme.motionScheme.slowEffectsSpec(), label = "windowProgress")
+  val description = next?.let {
+    stringResource(R.string.hero_description, heroName(it), formatters.time(it.time), countdownText(it.minutesUntil))
+  } ?: stringResource(R.string.hero_no_upcoming)
+  Row(
+    modifier = modifier.clearAndSetSemantics { contentDescription = description },
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+      CircularWavyProgressIndicator(
+        progress = { animatedProgress },
+        modifier = Modifier.fillMaxSize(),
+        color = colors.primary,
+        trackColor = colors.surfaceContainerHighest,
+        amplitude = { 0f },
+      )
+      val period = next?.prayer?.let { prayer -> DayPeriod.entries.firstOrNull { it.prayer == prayer } }
+      if (period != null) PeriodGlyph(period, colors.primary, size = 28.dp)
+    }
+    Spacer(Modifier.width(16.dp))
+    if (next == null) {
+      Text(stringResource(R.string.hero_no_upcoming), style = MaterialTheme.typography.titleLarge)
+      return@Row
+    }
+    Column {
+      Text(heroName(next), style = MaterialTheme.typography.titleMediumEmphasized, color = colors.primary)
+      Text(
+        text = formatters.time(next.time, markerSize = 18.sp),
+        style = MaterialTheme.typography.headlineLarge.copy(fontFamily = GoogleSansFlexRounded, fontWeight = FontWeight.Medium),
+        maxLines = 1,
+      )
+    }
+    Spacer(Modifier.weight(1f).widthIn(min = 12.dp))
+    Text(
+      text = countdownText(next.minutesUntil),
+      style = MaterialTheme.typography.titleMedium,
+      color = colors.onSurfaceVariant,
+      textAlign = TextAlign.End,
+      maxLines = 2,
     )
   }
 }
@@ -162,6 +215,7 @@ private fun PrayerHeroPreview() {
     PrayerHero(
       next = NextPrayer(Prayer.Asr, times[Prayer.Asr]!!, 83, isTomorrow = false),
       progress = 0.62f,
+      size = 300.dp,
       modifier = Modifier.padding(24.dp),
     )
   }
