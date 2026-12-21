@@ -11,7 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.habibium.prayerfirst.R
-import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.DayPeriod
 import com.habibium.prayerfirst.platform.PlatformFormat
 import java.time.Duration
 import java.time.Instant
@@ -29,20 +29,26 @@ internal class PrayerNotifier(private val context: Context) {
   }
 
   fun post(event: ReminderEvent, zone: ZoneId, now: Instant) {
-    val prayer = event.prayer ?: return
-    val prayerTime = event.prayerTime ?: return
+    val period = event.period ?: return
+    val start = event.start ?: return
     if (!canPost()) return
-    val channel = if (event.kind == EventKind.PreReminder) ChannelReminders else ChannelPrayers
+    val channel = if (event.kind == EventKind.Start) ChannelPrayers else ChannelReminders
     ensureChannel(channel)
-    val name = format.prayerName(prayer)
-    val time = format.time(prayerTime.atZone(zone))
+    val name = format.periodName(period)
+    val time = format.time(start.atZone(zone))
+    val end = event.end
     val (title, text) = when {
-      event.kind == EventKind.PreReminder -> {
-        val minutes = Duration.between(now, prayerTime).toMinutes().coerceAtLeast(1).toInt()
+      event.kind == EventKind.BeforeEnd && end != null -> {
+        val minutes = minutesUntil(now, end)
+        context.resources.getQuantityString(R.plurals.notification_end_reminder_title, minutes, name, minutes) to
+          context.getString(R.string.notification_end_reminder_text, format.time(end.atZone(zone)))
+      }
+      event.kind == EventKind.BeforeStart -> {
+        val minutes = minutesUntil(now, start)
         context.resources.getQuantityString(R.plurals.notification_reminder_title, minutes, name, minutes) to
           context.getString(R.string.notification_reminder_text, time)
       }
-      prayer == Prayer.Sunrise -> name to context.getString(R.string.notification_sunrise_text, time)
+      period == DayPeriod.Sunrise -> name to context.getString(R.string.notification_sunrise_text, time)
       else -> name to context.getString(R.string.notification_prayer_text, name, time)
     }
     val notification = NotificationCompat.Builder(context, channel)
@@ -53,19 +59,22 @@ internal class PrayerNotifier(private val context: Context) {
       .setPriority(
         if (channel == ChannelPrayers) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT,
       )
-      .setWhen(prayerTime.toEpochMilli())
+      .setWhen((if (event.kind == EventKind.BeforeEnd) end ?: start else start).toEpochMilli())
       .setShowWhen(true)
       .setAutoCancel(true)
       .setContentIntent(openAppIntent())
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .build()
-    // One slot per prayer: the prayer alert replaces its own pre-reminder.
+    // One slot per period: each alert replaces the period's earlier one.
     try {
-      manager.notify(NotificationIdBase + prayer.ordinal, notification)
+      manager.notify(NotificationIdBase + period.ordinal, notification)
     } catch (_: SecurityException) {
       // Permission revoked between the check and the post.
     }
   }
+
+  private fun minutesUntil(now: Instant, target: Instant): Int =
+    Duration.between(now, target).toMinutes().coerceAtLeast(1).toInt()
 
   /** Re-creating is a no-op apart from refreshing the localized name and description. */
   private fun ensureChannel(id: String) {

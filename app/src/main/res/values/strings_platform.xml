@@ -8,11 +8,12 @@
     <string name="platform_prayer_maghrib">Maghrib</string>
     <string name="platform_prayer_isha">Isha</string>
     <string name="platform_prayer_midnight">Midnight</string>
+    <string name="platform_period_last_third">Qiyam</string>
 
     <string name="notification_channel_prayers">Prayer times</string>
     <string name="notification_channel_prayers_description">Alerts when each prayer time begins</string>
     <string name="notification_channel_reminders">Reminders</string>
-    <string name="notification_channel_reminders_description">Alerts a few minutes before a prayer time</string>
+    <string name="notification_channel_reminders_description">Alerts a few minutes before a prayer time begins or ends</string>
     <string name="notification_prayer_text">It\'s time for %1$s · %2$s</string>
     <string name="notification_sunrise_text">Sunrise · %1$s</string>
     <plurals name="notification_reminder_title">
@@ -20,6 +21,11 @@
         <item quantity="other">%1$s in %2$d minutes</item>
     </plurals>
     <string name="notification_reminder_text">At %1$s</string>
+    <plurals name="notification_end_reminder_title">
+        <item quantity="one">%1$s ends in %2$d minute</item>
+        <item quantity="other">%1$s ends in %2$d minutes</item>
+    </plurals>
+    <string name="notification_end_reminder_text">Ends at %1$s</string>
 
     <string name="widget_name">Next prayer</string>
     <string name="widget_description">The next prayer time and the prayers after it, with the Hijri date when there is room</string>

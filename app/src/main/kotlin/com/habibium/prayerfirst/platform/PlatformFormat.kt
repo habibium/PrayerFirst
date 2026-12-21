@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.data.DayPeriod
 import java.time.Duration
 import java.time.format.DateTimeFormatter
 import java.time.format.DecimalStyle
@@ -17,6 +18,9 @@ internal class PlatformFormat(private val context: Context) {
   private val locale: Locale get() = context.resources.configuration.locales[0]
 
   fun prayerName(prayer: Prayer): String = context.getString(prayerNameRes(prayer))
+
+  fun periodName(period: DayPeriod): String =
+    context.getString(period.prayer?.let(::prayerNameRes) ?: R.string.platform_period_last_third)
 
   fun time(time: TemporalAccessor): String {
     val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
