@@ -76,10 +76,12 @@ class CalendarViewModel(
   fun selectDay(day: CalendarDay) {
     viewModelScope.launch {
       val settings: UserSettings = settingsRepository.current()
-      val (times, hanafiAsr) = withContext(Dispatchers.Default) {
-        prayerRepository.timesFor(day.gregorian, settings) to prayerRepository.hanafiAsrFor(day.gregorian, settings)
+      val windows = if (settings.location == null) {
+        null
+      } else {
+        withContext(Dispatchers.Default) { prayerRepository.windowsFor(day.gregorian, settings) }
       }
-      _selectedDay.value = DayDetails(day.gregorian, day.hijri, day.events, times, hanafiAsr)
+      _selectedDay.value = DayDetails(day.gregorian, day.hijri, day.events, windows)
     }
   }
 
