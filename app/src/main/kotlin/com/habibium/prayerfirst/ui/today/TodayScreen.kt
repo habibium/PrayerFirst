@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.key
@@ -156,9 +156,9 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
         horizontalArrangement = Arrangement.spacedBy(32.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column(Modifier.weight(1f).fillMaxHeight().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-          DateHeader(state)
-          FittedHero(state, Modifier.weight(1f).fillMaxWidth())
+        BoxWithConstraints(Modifier.weight(1f).widthIn(max = 560.dp)) {
+          val ring = (maxWidth - SpotlightPadding * 2 - 16.dp - DatesMinWidth * fontScale).coerceIn(MinRing * fontScale, MaxRing)
+          SpotlightCard(state, ring, Modifier.fillMaxWidth())
         }
         PeriodRows(
           state = state,
@@ -172,7 +172,8 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
         )
       }
     } else {
-      val layout = remember(maxHeight, count, fontScale) { fitTodayLayout(maxHeight, count, fontScale) }
+      val width = (maxWidth - 32.dp).coerceAtMost(560.dp)
+      val layout = remember(maxHeight, width, count, fontScale) { fitTodayLayout(maxHeight, width, count, fontScale) }
       Column(
         modifier = Modifier
           .fillMaxSize()
@@ -181,16 +182,8 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
           .padding(bottom = BottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        if (layout.oneLineHeader) OneLineDateHeader(state) else DateHeader(state)
-        if (layout.ring) {
-          FittedHero(state, Modifier.weight(1f).fillMaxWidth())
-        } else {
-          CompactHero(
-            state.next,
-            state.progress,
-            Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(vertical = layout.heroPadding).let { if (layout.fits) it.weight(1f) else it },
-          )
-        }
+        SpotlightCard(state, layout.ring, Modifier.widthIn(max = 560.dp).fillMaxWidth())
+        if (layout.fits) Spacer(Modifier.weight(1f).heightIn(min = CardGap)) else Spacer(Modifier.height(CardGap))
         PeriodRows(state, layout.rowHeight, onRowClick, Modifier.widthIn(max = 560.dp))
       }
     }
@@ -208,58 +201,40 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
 }
 
 private val MinRowHeight = 48.dp
-private val TightRowHeight = 44.dp
+private val TightRowHeight = 42.dp
 private val MaxRowHeight = 64.dp
-private val HeaderHeight = 60.dp
-private val OneLineHeaderHeight = 22.dp
-private val CompactHeroHeight = 64.dp
-private val HeroPadding = 8.dp
-private val TightHeroPadding = 4.dp
-private val MinRing = 184.dp
+private val MinRing = 120.dp
+private val MaxRing = 196.dp
+private val DatesMinWidth = 140.dp
+private val CompactCardHeight = 104.dp
+private val CardGap = 12.dp
 private val BottomPadding = 8.dp
 
-internal class TodayLayout(
-  val rowHeight: Dp,
-  val ring: Boolean,
-  val oneLineHeader: Boolean,
-  val fits: Boolean,
-  val heroPadding: Dp = HeroPadding,
-)
+/** [ring] is null when the spotlight falls back to its compact form. */
+internal class TodayLayout(val rowHeight: Dp, val ring: Dp?, val fits: Boolean)
 
 /**
- * Picks the roomiest layout that fits [height] without scrolling: the ring hero, then the compact
- * hero, then a one-line date. Rows grow into what's left. Scrolling only when even that won't fit.
+ * Picks the roomiest layout that fits [height] without scrolling: the spotlight with its ring
+ * beside the dates, then the compact spotlight. Rows grow into what's left, and scrolling is the
+ * last resort. [width] is the spotlight's width, which caps the ring.
  */
-internal fun fitTodayLayout(height: Dp, count: Int, fontScale: Float): TodayLayout {
+internal fun fitTodayLayout(height: Dp, width: Dp, count: Int, fontScale: Float): TodayLayout {
   val gaps = ListItemDefaults.SegmentedGap * (count - 1)
-  val avail = height - BottomPadding - gaps
-  val header = HeaderHeight * fontScale
-  val compactHero = CompactHeroHeight * fontScale + HeroPadding * 2
+  val avail = height - BottomPadding - gaps - CardGap
   val minRow = MinRowHeight * fontScale
   val maxRow = maxOf(MaxRowHeight, minRow)
-  val ringRow = ((avail - header - MinRing - 56.dp) / count).coerceIn(minRow, maxOf(60.dp, minRow))
-  if (avail - header - ringRow * count >= MinRing) return TodayLayout(ringRow, ring = true, oneLineHeader = false, fits = true)
-  val compactRow = (avail - header - compactHero) / count
-  if (compactRow >= minRow) return TodayLayout(compactRow.coerceAtMost(maxRow), ring = false, oneLineHeader = false, fits = true)
-  val tightRow = (avail - OneLineHeaderHeight * fontScale - CompactHeroHeight * fontScale - TightHeroPadding * 2) / count
-  val tightMin = TightRowHeight * fontScale
-  if (tightRow >= tightMin) {
-    return TodayLayout(tightRow.coerceAtMost(maxRow), ring = false, oneLineHeader = true, fits = true, heroPadding = TightHeroPadding)
-  }
-  return TodayLayout(minRow, ring = false, oneLineHeader = true, fits = false)
-}
-
-/** The ring when there is room for it, the one-line hero when there isn't. */
-@Composable
-private fun FittedHero(state: TodayUiState.Ready, modifier: Modifier) {
-  BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-    val ring = (minOf(maxWidth, maxHeight) - 24.dp).coerceAtMost(340.dp)
-    if (ring >= MinRing) {
-      PrayerHero(state.next, state.progress, size = ring)
-    } else {
-      CompactHero(state.next, state.progress, Modifier.fillMaxWidth().widthIn(max = 560.dp))
+  val ringCap = minOf(MaxRing, width - SpotlightPadding * 2 - 16.dp - DatesMinWidth * fontScale)
+  for (target in listOf(56.dp * fontScale, 52.dp * fontScale)) {
+    val rows = target.coerceIn(minRow, maxRow)
+    val ring = minOf(avail - rows * count - SpotlightPadding * 2, ringCap)
+    if (ring >= MinRing * fontScale) {
+      val rowHeight = ((avail - ring - SpotlightPadding * 2) / count).coerceAtMost(maxRow)
+      return TodayLayout(rowHeight, ring, fits = true)
     }
   }
+  val compactRow = (avail - CompactCardHeight * fontScale) / count
+  if (compactRow >= TightRowHeight * fontScale) return TodayLayout(compactRow.coerceAtMost(maxRow), ring = null, fits = true)
+  return TodayLayout(minRow, ring = null, fits = false)
 }
 
 @Composable
@@ -276,38 +251,6 @@ private fun PeriodRows(state: TodayUiState.Ready, rowHeight: Dp, onRowClick: (Da
         )
       }
     }
-  }
-}
-
-@Composable
-private fun OneLineDateHeader(state: TodayUiState.Ready) {
-  Text(
-    text = stringResource(R.string.today_date_line, LocalFormatters.current.fullDate(state.date), hijriDateText(state.hijriDate)),
-    style = MaterialTheme.typography.titleSmall,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-    textAlign = TextAlign.Center,
-    maxLines = 1,
-    overflow = TextOverflow.Ellipsis,
-    modifier = Modifier.fillMaxWidth(),
-  )
-}
-
-@Composable
-private fun DateHeader(state: TodayUiState.Ready) {
-  val formatters = LocalFormatters.current
-  Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-    Text(
-      text = formatters.fullDate(state.date),
-      style = MaterialTheme.typography.titleLarge,
-      color = MaterialTheme.colorScheme.onSurface,
-      textAlign = TextAlign.Center,
-    )
-    Text(
-      text = hijriDateText(state.hijriDate),
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
   }
 }
 

@@ -34,6 +34,8 @@ sealed interface TodayUiState {
     val progress: Float,
     val rows: List<PeriodRow>,
     val asr: AsrTimes,
+    val now: Instant,
+    val sky: SkyTimes,
   ) : TodayUiState
 }
 
@@ -57,6 +59,8 @@ data class PeriodRow(
   val isCurrent: Boolean,
   val minutesLeft: Long?,
   val alerts: PeriodAlerts,
+  /** Set on the Asr row only: the school whose shadow rule the time follows. */
+  val asrMethod: AsrMethod? = null,
 ) {
   val isPast: Boolean get() = !isCurrent && progress >= 1f
 
@@ -114,8 +118,17 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
     progress = progress,
     rows = DayPeriod.entries.map { period ->
       val window = lastNight.firstOrNull { it.period == period } ?: todayWindows.firstOrNull { it.period == period }
-      periodRow(period, window, now, schedule.settings.alertsFor(period))
+      periodRow(period, window, now, schedule.settings.alertsFor(period)).copy(asrMethod = selectedAsr.takeIf { period == DayPeriod.Asr })
     },
+    now = minuteNow,
+    sky = SkyTimes(
+      fajr = today[Prayer.Fajr]?.toInstant(),
+      sunrise = today[Prayer.Sunrise]?.toInstant(),
+      dhuhr = today[Prayer.Dhuhr]?.toInstant(),
+      asr = today[Prayer.Asr]?.toInstant(),
+      sunset = today[Prayer.Sunset]?.toInstant(),
+      isha = today[Prayer.Isha]?.toInstant(),
+    ),
     asr = AsrTimes(
       selected = selectedAsr,
       standard = if (selectedAsr == AsrMethod.Standard) today[Prayer.Asr] else schedule.otherAsr,
