@@ -60,4 +60,39 @@ class PrayerRepositoryTest {
     assertEquals(tomorrow[Prayer.Fajr], windows.last().end)
     windows.zipWithNext { a, b -> assertTrue(!b.start.isBefore(a.start)) }
   }
+
+  @Test
+  fun ishaFollowsItsOwnMethodWhileTheRestKeepTheDefault() = runTest {
+    val repository = repository()
+    val makkah = settings.copy(calculationMethod = CalculationMethod.Makkah)
+    val mixed = makkah.copy(methodOverrides = mapOf(Prayer.Isha to CalculationMethod.Karachi))
+    val pureMakkah = checkNotNull(repository.timesFor(date, makkah))
+    val pureKarachi = checkNotNull(repository.timesFor(date, settings.copy(calculationMethod = CalculationMethod.Karachi)))
+    val times = checkNotNull(repository.timesFor(date, mixed))
+    assertEquals(pureKarachi[Prayer.Isha], times[Prayer.Isha])
+    assertEquals(pureMakkah[Prayer.Fajr], times[Prayer.Fajr])
+    for (prayer in listOf(Prayer.Sunrise, Prayer.Dhuhr, Prayer.Asr, Prayer.Maghrib)) assertEquals(pureMakkah[prayer], times[prayer])
+    // Umm al-Qura's Isha is 90 minutes after Maghrib; Karachi's 18° falls elsewhere.
+    assertTrue(pureMakkah[Prayer.Isha] != times[Prayer.Isha])
+  }
+
+  @Test
+  fun timesByMethodVariesOnlyThatPrayer() = runTest {
+    val repository = repository()
+    val byMethod = repository.timesByMethod(date, settings, Prayer.Fajr)
+    assertEquals(CalculationMethod.entries.toSet(), byMethod.keys)
+    assertEquals(repository.timesFor(date, settings)?.get(Prayer.Fajr), byMethod[settings.calculationMethod])
+    assertTrue(byMethod.values.toSet().size > 1)
+  }
+
+  @Test
+  fun pickingTheDefaultOrNothingClearsTheOverride() {
+    val withIsha = settings.copy(methodOverrides = mapOf(Prayer.Isha to CalculationMethod.MWL))
+    assertEquals(emptyMap<Prayer, CalculationMethod>(), methodOverridesWith(withIsha, Prayer.Isha, null))
+    assertEquals(emptyMap<Prayer, CalculationMethod>(), methodOverridesWith(withIsha, Prayer.Isha, settings.calculationMethod))
+    assertEquals(
+      mapOf(Prayer.Isha to CalculationMethod.MWL, Prayer.Fajr to CalculationMethod.Egypt),
+      methodOverridesWith(withIsha, Prayer.Fajr, CalculationMethod.Egypt),
+    )
+  }
 }

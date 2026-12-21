@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.Prayer
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -56,6 +57,8 @@ private object Keys {
   // Named after the period so values saved when alerts were per prayer still apply.
   fun notification(period: DayPeriod) = booleanPreferencesKey("notification_${period.name}")
 
+  fun methodOverride(prayer: Prayer) = stringPreferencesKey("method_override_${prayer.name}")
+
   fun beforeStart(period: DayPeriod) = intPreferencesKey("before_start_${period.name}")
 
   fun beforeEnd(period: DayPeriod) = intPreferencesKey("before_end_${period.name}")
@@ -86,6 +89,10 @@ private fun Preferences.toUserSettings(): UserSettings {
   return UserSettings(
     location = location,
     calculationMethod = enumOrDefault(Keys.CalculationMethod, defaults.calculationMethod),
+    methodOverrides = UserSettings.MethodDependentPrayers.mapNotNull { prayer ->
+      val stored = this[Keys.methodOverride(prayer)]
+      CalculationMethod.entries.firstOrNull { it.name == stored }?.let { prayer to it }
+    }.toMap(),
     asrMethod = enumOrDefault(Keys.AsrMethod, defaults.asrMethod),
     highLatitudeRule = enumOrDefault(Keys.HighLatitudeRule, defaults.highLatitudeRule),
     adjustmentMinutes = Prayer.entries
@@ -127,6 +134,10 @@ private fun MutablePreferences.write(settings: UserSettings) {
     remove(Keys.LocationSource)
   }
   this[Keys.CalculationMethod] = settings.calculationMethod.name
+  for (prayer in UserSettings.MethodDependentPrayers) {
+    val method = settings.methodOverrides[prayer]
+    if (method == null) remove(Keys.methodOverride(prayer)) else this[Keys.methodOverride(prayer)] = method.name
+  }
   this[Keys.AsrMethod] = settings.asrMethod.name
   this[Keys.HighLatitudeRule] = settings.highLatitudeRule.name
   for (prayer in Prayer.entries) {

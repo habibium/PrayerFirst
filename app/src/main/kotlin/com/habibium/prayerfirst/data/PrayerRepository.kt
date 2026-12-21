@@ -1,6 +1,7 @@
 package com.habibium.prayerfirst.data
 
 import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.PrayTimes
@@ -32,6 +33,8 @@ data class DailySchedule(
   val tomorrow: PrayerTimes,
   /** Today's Asr by the method the user didn't pick, shown for comparison. */
   val otherAsr: ZonedDateTime? = null,
+  /** For each prayer in [UserSettings.MethodDependentPrayers], its time today under every method. */
+  val methodTimes: Map<Prayer, Map<CalculationMethod, ZonedDateTime?>> = emptyMap(),
 )
 
 class PrayerRepository(
@@ -50,6 +53,12 @@ class PrayerRepository(
     val other = if (settings.asrMethod == AsrMethod.Hanafi) AsrMethod.Standard else AsrMethod.Hanafi
     return PrayTimes.compute(date, location.coordinates, location.zone, settings.calculationParams.copy(asr = other))[Prayer.Asr]
   }
+
+  /** [prayer]'s time on [date] under each method, the other prayers keeping their current methods. */
+  fun timesByMethod(date: LocalDate, settings: UserSettings, prayer: Prayer): Map<CalculationMethod, ZonedDateTime?> =
+    CalculationMethod.entries.associateWith { method ->
+      timesFor(date, settings.copy(methodOverrides = settings.methodOverrides + (prayer to method)))?.get(prayer)
+    }
 
   fun windowsFor(date: LocalDate, settings: UserSettings): List<PeriodWindow> {
     val day = timesFor(date, settings) ?: return emptyList()
@@ -78,6 +87,7 @@ class PrayerRepository(
           today = checkNotNull(timesFor(date, settings)),
           tomorrow = checkNotNull(timesFor(date.plusDays(1), settings)),
           otherAsr = otherAsrFor(date, settings),
+          methodTimes = UserSettings.MethodDependentPrayers.associateWith { timesByMethod(date, settings, it) },
         )
       }
     }
