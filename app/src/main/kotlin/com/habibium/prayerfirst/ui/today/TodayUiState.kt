@@ -34,8 +34,6 @@ sealed interface TodayUiState {
     val progress: Float,
     val rows: List<PeriodRow>,
     val asr: AsrTimes,
-    val now: Instant,
-    val sky: SkyTimes,
   ) : TodayUiState
 }
 
@@ -120,15 +118,6 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
       val window = lastNight.firstOrNull { it.period == period } ?: todayWindows.firstOrNull { it.period == period }
       periodRow(period, window, now, schedule.settings.alertsFor(period)).copy(asrMethod = selectedAsr.takeIf { period == DayPeriod.Asr })
     },
-    now = minuteNow,
-    sky = SkyTimes(
-      fajr = today[Prayer.Fajr]?.toInstant(),
-      sunrise = today[Prayer.Sunrise]?.toInstant(),
-      dhuhr = today[Prayer.Dhuhr]?.toInstant(),
-      asr = today[Prayer.Asr]?.toInstant(),
-      sunset = today[Prayer.Sunset]?.toInstant(),
-      isha = today[Prayer.Isha]?.toInstant(),
-    ),
     asr = AsrTimes(
       selected = selectedAsr,
       standard = if (selectedAsr == AsrMethod.Standard) today[Prayer.Asr] else schedule.otherAsr,
