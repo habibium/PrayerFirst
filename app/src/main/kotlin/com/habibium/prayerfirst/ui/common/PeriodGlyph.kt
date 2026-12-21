@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -25,7 +24,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** What each part of a glyph is, so it can take a colour of its own. */
-private enum class Part { Sun, Ray, Moon, Star, Dawn, Post }
+private enum class Part { Sun, Ray, Moon, Star, Dawn }
 
 /**
  * The sun's (or moon's) place in the sky for each period, drawn on a 24-unit grid over a horizon.
@@ -63,8 +62,7 @@ private val LightPalette = mapOf(
   Part.Moon to Color(0xFF5C6BC0),
   Part.Star to Color(0xFFFFB300),
   Part.Dawn to Color(0xFF8E6CC9),
-  Part.Post to Color(0xFF8D6E63),
-)
+  )
 
 private val DarkPalette = mapOf(
   Part.Sun to Color(0xFFFFCA28),
@@ -72,8 +70,7 @@ private val DarkPalette = mapOf(
   Part.Moon to Color(0xFF9FA8DA),
   Part.Star to Color(0xFFFFD54F),
   Part.Dawn to Color(0xFFB39DDB),
-  Part.Post to Color(0xFFBCAAA4),
-)
+  )
 
 private fun glyphParts(period: DayPeriod, u: Float): List<Triple<Part, Path, Boolean>> {
   fun p(x: Float, y: Float) = Offset(x * u, y * u)
@@ -99,11 +96,10 @@ private fun glyphParts(period: DayPeriod, u: Float): List<Triple<Part, Path, Boo
       Triple(Part.Sun, disc(12f, 9f, 3.8f), false),
       Triple(Part.Ray, rays(p(12f, 9f), inner = 6f * u, outer = 8f * u, count = 8), true),
     )
+    // The afternoon sun: past its peak and lower in the west than Dhuhr's.
     DayPeriod.Asr -> listOf(
-      Triple(Part.Sun, disc(18f, 6.5f, 3.2f), false),
-      // A post and the shadow it casts away from the sun: the Asr rule is a shadow length.
-      Triple(Part.Post, Path().apply { moveTo(9f * u, 20f * u); lineTo(9f * u, 12f * u) }, true),
-      Triple(Part.Post, Path().apply { addRoundRect(RoundRect(Rect(0.5f * u, 18f * u, 11f * u, 22f * u), 2f * u, 2f * u)) }, false),
+      Triple(Part.Sun, disc(15f, 12.5f, 3.4f), false),
+      Triple(Part.Ray, rays(p(15f, 12.5f), inner = 5.3f * u, outer = 7f * u, count = 8, skipBelow = true), true),
     )
     DayPeriod.Maghrib -> listOf(Triple(Part.Ray, halfDisc(5.5f), false), Triple(Part.Moon, chevron(up = false), true))
     DayPeriod.Isha -> listOf(Triple(Part.Moon, crescent(p(12f, 10.5f), 6.5f * u), false))
@@ -132,9 +128,11 @@ private fun sparkle(center: Offset, radius: Float): Path = Path().apply {
   close()
 }
 
-private fun rays(center: Offset, inner: Float, outer: Float, count: Int): Path = Path().apply {
+/** [skipBelow] leaves out the rays that would cross the horizon. */
+private fun rays(center: Offset, inner: Float, outer: Float, count: Int, skipBelow: Boolean = false): Path = Path().apply {
   repeat(count) { i ->
     val angle = 2 * PI * i / count
+    if (skipBelow && sin(angle) > 0.5) return@repeat
     val dx = cos(angle).toFloat()
     val dy = sin(angle).toFloat()
     moveTo(center.x + dx * inner, center.y + dy * inner)
