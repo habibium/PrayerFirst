@@ -34,8 +34,6 @@ class AppFormatters(val locale: Locale, val is24Hour: Boolean) {
   private val fullDateFormatter = pattern("EEEEdMMMM")
   private val longDateFormatter = pattern("EEEEdMMMMy")
   private val dayMonthFormatter = pattern("dMMM")
-  private val monthDayFormatter = pattern("dMMMM")
-  private val weekdayFormatter = DateTimeFormatter.ofPattern("EEEE", locale)
   private val monthFormatter = pattern("MMMM")
   private val monthYearFormatter = pattern("MMMMy")
   private val shortMonthYearFormatter = pattern("MMMy")
@@ -66,10 +64,6 @@ class AppFormatters(val locale: Locale, val is24Hour: Boolean) {
   fun longDate(value: TemporalAccessor): String = longDateFormatter.format(value)
 
   fun dayMonth(value: TemporalAccessor): String = dayMonthFormatter.format(value)
-
-  fun monthDay(value: TemporalAccessor): String = monthDayFormatter.format(value)
-
-  fun weekday(value: TemporalAccessor): String = weekdayFormatter.format(value)
 
   fun month(value: TemporalAccessor): String = monthFormatter.format(value)
 

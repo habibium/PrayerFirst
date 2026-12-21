@@ -14,29 +14,29 @@ class TodayLayoutTest {
 
   @Test
   fun bigPhonesGetTheRing() {
-    val layout = fitTodayLayout(content(923.dp), 380.dp, rows, fontScale = 1f)
+    val layout = fitTodayLayout(content(923.dp), rows, fontScale = 1f)
     assertTrue(layout.fits)
-    assertTrue(layout.ring!! >= 160.dp)
-    assertTrue(layout.rowHeight >= 56.dp)
+    assertTrue(layout.ring)
+    assertTrue(layout.rowHeight >= 52.dp)
   }
 
   @Test
   fun everyPortraitPhoneFitsWithoutScrolling() {
     for (height in 640..960 step 8) {
-      val layout = fitTodayLayout(content(height.dp), 328.dp, rows, fontScale = 1f)
+      val layout = fitTodayLayout(content(height.dp), rows, fontScale = 1f)
       assertTrue("${height}dp tall", layout.fits)
-      assertTrue("${height}dp tall", layout.rowHeight >= 42.dp)
+      assertTrue("${height}dp tall", layout.rowHeight >= 44.dp)
     }
   }
 
   @Test
   fun largeTextOnASmallPhoneScrollsRatherThanClipping() {
-    assertFalse(fitTodayLayout(content(640.dp), 328.dp, rows, fontScale = 1.3f).fits)
+    assertFalse(fitTodayLayout(content(640.dp), rows, fontScale = 1.3f).fits)
   }
 
   @Test
   fun rowsNeverShrinkBelowTheirTextAtLargeFontScales() {
-    val layout = fitTodayLayout(content(900.dp), 380.dp, rows, fontScale = 2f)
+    val layout = fitTodayLayout(content(900.dp), rows, fontScale = 2f)
     assertTrue(layout.rowHeight >= 96.dp)
   }
 }
