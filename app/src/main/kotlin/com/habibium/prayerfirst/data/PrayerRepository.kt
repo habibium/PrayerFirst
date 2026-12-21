@@ -27,10 +27,11 @@ data class DailySchedule(
   val settings: UserSettings,
   val location: SavedLocation,
   val date: LocalDate,
+  val yesterday: PrayerTimes,
   val today: PrayerTimes,
   val tomorrow: PrayerTimes,
-  /** Today's Hanafi Asr, set only when the user shows both Asr times. */
-  val hanafiAsr: ZonedDateTime? = null,
+  /** Today's Asr by the method the user didn't pick, shown for comparison. */
+  val otherAsr: ZonedDateTime? = null,
 )
 
 class PrayerRepository(
@@ -43,12 +44,17 @@ class PrayerRepository(
     return PrayTimes.compute(date, location.coordinates, location.zone, settings.calculationParams)
   }
 
-  /** The Hanafi Asr for [date] when [settings] show both Asr times, otherwise null. */
-  fun hanafiAsrFor(date: LocalDate, settings: UserSettings): ZonedDateTime? {
-    if (settings.asrMethod != AsrSetting.Both) return null
+  /** Asr on [date] by the method [settings] don't use. */
+  fun otherAsrFor(date: LocalDate, settings: UserSettings): ZonedDateTime? {
     val location = settings.location ?: return null
-    val params = settings.calculationParams.copy(asr = AsrMethod.Hanafi)
-    return PrayTimes.compute(date, location.coordinates, location.zone, params)[Prayer.Asr]
+    val other = if (settings.asrMethod == AsrMethod.Hanafi) AsrMethod.Standard else AsrMethod.Hanafi
+    return PrayTimes.compute(date, location.coordinates, location.zone, settings.calculationParams.copy(asr = other))[Prayer.Asr]
+  }
+
+  fun windowsFor(date: LocalDate, settings: UserSettings): List<PeriodWindow> {
+    val day = timesFor(date, settings) ?: return emptyList()
+    val nextDay = timesFor(date.plusDays(1), settings) ?: return emptyList()
+    return periodWindows(day, nextDay)
   }
 
   /** The Hijri date at [now]; with a location, the Islamic day turns over at that day's Maghrib. */
@@ -68,9 +74,10 @@ class PrayerRepository(
           settings = settings,
           location = location,
           date = date,
+          yesterday = checkNotNull(timesFor(date.minusDays(1), settings)),
           today = checkNotNull(timesFor(date, settings)),
           tomorrow = checkNotNull(timesFor(date.plusDays(1), settings)),
-          hanafiAsr = hanafiAsrFor(date, settings),
+          otherAsr = otherAsrFor(date, settings),
         )
       }
     }
