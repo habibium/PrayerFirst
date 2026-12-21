@@ -136,16 +136,27 @@ fun PeriodTimeRow(
       }
     }
     Spacer(Modifier.width(12.dp))
-    Text(
-      text = row.start?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
-      style = nameStyle,
-      color = content,
-      maxLines = 1,
-    )
+    Column(horizontalAlignment = Alignment.End) {
+      Text(
+        text = row.start?.let(formatters::time) ?: stringResource(R.string.time_unavailable),
+        style = nameStyle,
+        color = content,
+        maxLines = 1,
+      )
+      val school = row.asrMethod?.let { if (it == AsrMethod.Standard) R.string.asr_hint_standard else R.string.asr_hanafi }
+      if (school != null && height >= 52.dp) {
+        Text(
+          text = stringResource(school),
+          style = MaterialTheme.typography.bodySmall,
+          color = content.copy(alpha = 0.78f),
+          maxLines = 1,
+        )
+      }
+    }
   }
 }
 
-/** Time left while a period runs, then what the next row's start doesn't already say. */
+/** Time left while a period runs; otherwise only what the next row's start doesn't already say. */
 @Composable
 private fun detailText(row: PeriodRow, showsTimeLeft: Boolean): String? {
   val formatters = LocalFormatters.current
@@ -155,17 +166,12 @@ private fun detailText(row: PeriodRow, showsTimeLeft: Boolean): String? {
     null
   }
   val about = when {
-    row.asrMethod == AsrMethod.Standard -> stringResource(R.string.asr_hint_standard)
-    row.asrMethod == AsrMethod.Hanafi -> stringResource(R.string.asr_hanafi)
     timeLeft != null -> null
     row.period == DayPeriod.Isha && row.end != null -> stringResource(R.string.period_ends, formatters.time(row.end))
     row.period == DayPeriod.LastThird -> stringResource(R.string.period_last_third_detail)
     else -> null
   }
-  return when {
-    about != null && timeLeft != null -> stringResource(R.string.detail_pair, timeLeft, about)
-    else -> about ?: timeLeft
-  }
+  return timeLeft ?: about
 }
 
 private fun Urgency.fill(colors: ColorScheme, warning: WarningColors): Color = when (this) {

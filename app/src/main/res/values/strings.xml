@@ -16,7 +16,6 @@
     <string name="period_ends">Ends %1$s</string>
     <string name="period_time_left">%1$s left</string>
     <string name="today_date_line">%1$s · %2$s</string>
-    <string name="detail_pair">%1$s · %2$s</string>
     <string name="asr_hint_standard">Shafi\u2019i, Maliki, Hanbali</string>
     <string name="period_range">%1$s – %2$s</string>
     <string name="period_open">Times and notifications</string>
