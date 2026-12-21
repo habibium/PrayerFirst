@@ -176,7 +176,7 @@ data class HeroColors(val ring: Color, val track: Color, val cookie: Color, val 
 
     /** Glassy white on a dark sky, ink on a bright one. */
     fun onSky(dark: Boolean): HeroColors = if (dark) {
-      HeroColors(Color.White, Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.16f), Color.White)
+      HeroColors(Color.White, Color.White.copy(alpha = 0.28f), Color(0xFF0E1736).copy(alpha = 0.55f), Color.White)
     } else {
       HeroColors(Color(0xFF1B2B48), Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.72f), Color(0xFF1B2B48))
     }

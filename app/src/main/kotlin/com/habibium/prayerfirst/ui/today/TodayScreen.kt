@@ -1,5 +1,16 @@
 package com.habibium.prayerfirst.ui.today
 
+import android.app.Activity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -91,49 +102,102 @@ fun TodayContent(
   onSearchCity: () -> Unit,
   actions: TodayActions,
 ) {
-  val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-  Scaffold(
-    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-    topBar = {
-      TopAppBar(
-        title = {
-          if (state is TodayUiState.Ready) LocationTitle(state.locationName, onClick = onOpenSettings)
-        },
-        actions = {
-          IconButton(onClick = onOpenSettings) {
-            Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
-          }
-        },
-        scrollBehavior = scrollBehavior,
+  val ready = state as? TodayUiState.Ready
+  val palette = ready?.let { remember(it.now, it.sky) { skyPaletteAt(it.now, it.sky) } }
+  val heroColors = palette?.let { HeroColors.onSky(it.isDark) }
+  var origin by remember { mutableStateOf(Offset.Zero) }
+  var heroBounds by remember { mutableStateOf<Rect?>(null) }
+  var laneWidth by remember { mutableStateOf(CompactRing) }
+  if (palette != null) SkyStatusBar(darkSky = palette.isDark)
+
+  Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
+    if (palette != null) {
+      SkyScene(
+        palette = palette,
+        hero = heroBounds?.translate(-origin),
+        laneWidth = laneWidth,
+        dim = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+        modifier = Modifier.fillMaxSize(),
       )
-    },
-  ) { padding ->
-    when (state) {
-      TodayUiState.Loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-        LoadingIndicator(Modifier.size(64.dp))
+    }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val ink = heroColors?.content
+    Scaffold(
+      modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+      containerColor = if (palette != null) Color.Transparent else MaterialTheme.colorScheme.surface,
+      topBar = {
+        TopAppBar(
+          title = {
+            if (ready != null) LocationTitle(ready.locationName, ink ?: MaterialTheme.colorScheme.onSurface, onClick = onOpenSettings)
+          },
+          actions = {
+            IconButton(onClick = onOpenSettings) {
+              Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
+            }
+          },
+          colors = if (ink != null) {
+            TopAppBarDefaults.topAppBarColors(
+              containerColor = Color.Transparent,
+              scrolledContainerColor = Color.Transparent,
+              titleContentColor = ink,
+              actionIconContentColor = ink,
+            )
+          } else {
+            TopAppBarDefaults.topAppBarColors()
+          },
+          scrollBehavior = scrollBehavior,
+        )
+      },
+    ) { padding ->
+      when (state) {
+        TodayUiState.Loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+          LoadingIndicator(Modifier.size(64.dp))
+        }
+        TodayUiState.NoLocation -> EmptyState(
+          icon = R.drawable.ic_location_off,
+          title = stringResource(R.string.today_no_location_title),
+          body = stringResource(R.string.today_no_location_body),
+          modifier = Modifier.padding(padding),
+        ) {
+          Button(onClick = onSearchCity) { Text(stringResource(R.string.action_search_city)) }
+        }
+        is TodayUiState.Ready -> ReadyContent(
+          state = state,
+          padding = padding,
+          actions = actions,
+          heroColors = heroColors ?: HeroColors.fromTheme(),
+          onHeroPlaced = { bounds, lane ->
+            heroBounds = bounds
+            laneWidth = lane
+          },
+        )
       }
-      TodayUiState.NoLocation -> EmptyState(
-        icon = R.drawable.ic_location_off,
-        title = stringResource(R.string.today_no_location_title),
-        body = stringResource(R.string.today_no_location_body),
-        modifier = Modifier.padding(padding),
-      ) {
-        Button(onClick = onSearchCity) { Text(stringResource(R.string.action_search_city)) }
-      }
-      is TodayUiState.Ready -> ReadyContent(state, padding, actions)
     }
   }
 }
 
+/** Status bar icons follow the sky, not the theme, while Today is showing; restored on leaving. */
 @Composable
-private fun LocationTitle(name: String, onClick: () -> Unit) {
+private fun SkyStatusBar(darkSky: Boolean) {
+  val view = LocalView.current
+  val themeIsLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+  val window = (view.context as? Activity)?.window ?: return
+  val controller = remember(window, view) { WindowCompat.getInsetsController(window, view) }
+  SideEffect { controller.isAppearanceLightStatusBars = !darkSky }
+  DisposableEffect(controller, themeIsLight) {
+    onDispose { controller.isAppearanceLightStatusBars = themeIsLight }
+  }
+}
+
+@Composable
+private fun LocationTitle(name: String, color: Color, onClick: () -> Unit) {
   TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = 12.dp)) {
-    Icon(painterResource(R.drawable.ic_location_on_filled), contentDescription = null, modifier = Modifier.size(20.dp))
+    Icon(painterResource(R.drawable.ic_location_on_filled), contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
     Spacer(Modifier.width(8.dp))
     Text(
       text = name,
       style = MaterialTheme.typography.titleLarge,
-      color = MaterialTheme.colorScheme.onSurface,
+      color = color,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )
@@ -141,7 +205,13 @@ private fun LocationTitle(name: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, actions: TodayActions) {
+private fun ReadyContent(
+  state: TodayUiState.Ready,
+  padding: PaddingValues,
+  actions: TodayActions,
+  heroColors: HeroColors,
+  onHeroPlaced: (Rect, Dp) -> Unit,
+) {
   var openPeriod by rememberSaveable { mutableStateOf<DayPeriod?>(null) }
   val onRowClick = { period: DayPeriod -> openPeriod = period }
   BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
@@ -158,7 +228,7 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
       ) {
         BoxWithConstraints(Modifier.weight(1f).widthIn(max = 560.dp)) {
           val ring = (maxWidth - SpotlightPadding * 2 - 16.dp - DatesMinWidth * fontScale).coerceIn(MinRing * fontScale, MaxRing)
-          SpotlightCard(state, ring, Modifier.fillMaxWidth())
+          Spotlight(state, ring, heroColors, onPlaced = { onHeroPlaced(it, ring) }, modifier = Modifier.fillMaxWidth())
         }
         PeriodRows(
           state = state,
@@ -182,7 +252,13 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
           .padding(bottom = BottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
-        SpotlightCard(state, layout.ring, Modifier.widthIn(max = 560.dp).fillMaxWidth())
+        Spotlight(
+          state = state,
+          ring = layout.ring,
+          heroColors = heroColors,
+          onPlaced = { onHeroPlaced(it, layout.ring ?: CompactRing) },
+          modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth(),
+        )
         if (layout.fits) Spacer(Modifier.weight(1f).heightIn(min = CardGap)) else Spacer(Modifier.height(CardGap))
         PeriodRows(state, layout.rowHeight, onRowClick, Modifier.widthIn(max = 560.dp))
       }
