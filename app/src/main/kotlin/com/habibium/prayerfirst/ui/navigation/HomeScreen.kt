@@ -8,7 +8,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Icon
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
@@ -48,7 +55,9 @@ fun HomeScreen(onOpenSettings: () -> Unit, onSearchCity: () -> Unit) {
   val stateHolder = rememberSaveableStateHolder()
   BackHandler(enabled = tab != TopLevelTab.Today) { tab = TopLevelTab.Today }
 
+  val layoutType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
   NavigationSuiteScaffold(
+    navigationSuiteType = layoutType,
     navigationItems = {
       TopLevelTab.entries.forEach { item ->
         val selected = item == tab
@@ -65,6 +74,12 @@ fun HomeScreen(onOpenSettings: () -> Unit, onSearchCity: () -> Unit) {
     val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     AnimatedContent(
       targetState = tab,
+      // The bottom bar already pads for the system navigation bar; screens shouldn't pad again.
+      modifier = if (layoutType == NavigationSuiteType.NavigationBar) {
+        Modifier.consumeWindowInsets(WindowInsets.navigationBars)
+      } else {
+        Modifier
+      },
       transitionSpec = { (fadeIn(enterSpec) + scaleIn(enterSpec, initialScale = 0.96f)).togetherWith(fadeOut(exitSpec)) },
       label = "topLevelTab",
     ) { target ->

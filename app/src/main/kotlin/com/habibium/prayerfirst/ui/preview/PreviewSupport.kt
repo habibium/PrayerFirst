@@ -52,6 +52,7 @@ object PreviewData {
     settings = settings,
     location = location,
     date = date,
+    yesterday = times(date.minusDays(1)),
     today = times(),
     tomorrow = times(date.plusDays(1)),
   )

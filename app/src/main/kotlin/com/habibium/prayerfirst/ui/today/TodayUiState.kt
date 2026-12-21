@@ -1,10 +1,15 @@
 package com.habibium.prayerfirst.ui.today
 
 import androidx.compose.runtime.Immutable
+import com.habibium.prayerfirst.core.AsrMethod
 import com.habibium.prayerfirst.core.HijriCalendar
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.Prayer
 import com.habibium.prayerfirst.data.DailySchedule
+import com.habibium.prayerfirst.data.DayPeriod
+import com.habibium.prayerfirst.data.PeriodAlerts
+import com.habibium.prayerfirst.data.PeriodWindow
+import com.habibium.prayerfirst.data.periodWindows
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -12,9 +17,6 @@ import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 
 val DisplayedPrayers = listOf(Prayer.Fajr, Prayer.Sunrise, Prayer.Dhuhr, Prayer.Asr, Prayer.Maghrib, Prayer.Isha)
-
-/** Each row's start is the previous row's end; Midnight closes the list as the end of Isha. */
-val ScheduleRows = DisplayedPrayers + Prayer.Midnight
 
 @Immutable
 sealed interface TodayUiState {
@@ -30,7 +32,8 @@ sealed interface TodayUiState {
     val next: NextPrayer?,
     /** Elapsed fraction of the window between the previous time and [next]. */
     val progress: Float,
-    val rows: List<PrayerRow>,
+    val rows: List<PeriodRow>,
+    val asr: AsrTimes,
   ) : TodayUiState
 }
 
@@ -40,34 +43,48 @@ data class NextPrayer(
   val time: ZonedDateTime,
   val minutesUntil: Long,
   val isTomorrow: Boolean,
-  val isHanafiAsr: Boolean = false,
 )
 
+enum class Urgency { Normal, Warning, Critical }
+
 @Immutable
-data class PrayerRow(
-  val prayer: Prayer,
-  val time: ZonedDateTime?,
+data class PeriodRow(
+  val period: DayPeriod,
+  val start: ZonedDateTime?,
+  val end: ZonedDateTime?,
+  /** Elapsed share of the period: 0 before it starts, 1 once it has ended. */
+  val progress: Float,
   val isCurrent: Boolean,
-  val isPast: Boolean,
-  val notificationEnabled: Boolean,
-  /** Shown beside [time] on the Asr row when the user picks both Asr times. */
-  val hanafiAsr: ZonedDateTime? = null,
-  val hanafiAsrStarted: Boolean = false,
-)
+  val minutesLeft: Long?,
+  val alerts: PeriodAlerts,
+) {
+  val isPast: Boolean get() = !isCurrent && progress >= 1f
+
+  /** Like a battery: amber in the last quarter, red in the last tenth. */
+  val urgency: Urgency
+    get() = when {
+      !isCurrent -> Urgency.Normal
+      progress >= 0.9f -> Urgency.Critical
+      progress >= 0.75f -> Urgency.Warning
+      else -> Urgency.Normal
+    }
+}
+
+/** Today's Asr by both shadow rules, with the one the schedule uses. */
+@Immutable
+data class AsrTimes(val selected: AsrMethod, val standard: ZonedDateTime?, val hanafi: ZonedDateTime?)
+
+/** Periods that cross midnight: yesterday's may still be running this morning. */
+private val NightPeriods = setOf(DayPeriod.Isha, DayPeriod.LastThird)
 
 internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiState.Ready {
   val today = schedule.today
   val timed = DisplayedPrayers.mapNotNull { prayer -> today[prayer]?.let { prayer to it } }
   val current = timed.lastOrNull { (_, time) -> !time.toInstant().isAfter(now) }
-  val hanafiAsr = schedule.hanafiAsr
-  val asrStarted = today[Prayer.Asr]?.let { !it.toInstant().isAfter(now) } ?: false
-  val hanafiAsrNext = hanafiAsr?.takeIf { asrStarted && it.toInstant().isAfter(now) }
-  val nextToday = hanafiAsrNext?.let { Prayer.Asr to it }
-    ?: timed.firstOrNull { (prayer, time) -> prayer.isObligatory && time.toInstant().isAfter(now) }
+  val nextToday = timed.firstOrNull { (prayer, time) -> prayer.isObligatory && time.toInstant().isAfter(now) }
   val next = nextToday ?: schedule.tomorrow[Prayer.Fajr]?.let { Prayer.Fajr to it }
 
-  // Yesterday's Isha drifts by at most a few minutes from today's, close enough for a ring.
-  val windowStart = current?.second ?: today[Prayer.Isha]?.minusDays(1)
+  val windowStart = current?.second ?: schedule.yesterday[Prayer.Isha]
   val progress = if (next != null && windowStart != null) {
     val total = Duration.between(windowStart, next.second).toMillis().toFloat()
     val elapsed = Duration.between(windowStart.toInstant(), now).toMillis().toFloat()
@@ -77,8 +94,11 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
   }
 
   val hijriDate = HijriCalendar.forMoment(now.atZone(today.zone), today[Prayer.Maghrib], schedule.settings.hijriAdjustmentDays)
+  val todayWindows = periodWindows(today, schedule.tomorrow)
+  val lastNight = periodWindows(schedule.yesterday, today).filter { it.period in NightPeriods && it.end.toInstant().isAfter(now) }
 
   val minuteNow = now.truncatedTo(ChronoUnit.MINUTES)
+  val selectedAsr = schedule.settings.asrMethod
   return TodayUiState.Ready(
     locationName = schedule.location.shortName,
     date = schedule.date,
@@ -89,21 +109,30 @@ internal fun buildTodayState(schedule: DailySchedule, now: Instant): TodayUiStat
         time = time,
         minutesUntil = Duration.between(minuteNow, time.toInstant()).toMinutes().coerceAtLeast(0),
         isTomorrow = nextToday == null,
-        isHanafiAsr = hanafiAsrNext != null,
       )
     },
     progress = progress,
-    rows = ScheduleRows.map { prayer ->
-      val time = today[prayer]
-      PrayerRow(
-        prayer = prayer,
-        time = time,
-        isCurrent = current?.first == prayer,
-        isPast = time != null && time.toInstant().isBefore(now) && current?.first != prayer,
-        notificationEnabled = schedule.settings.isNotificationEnabled(prayer),
-        hanafiAsr = hanafiAsr.takeIf { prayer == Prayer.Asr },
-        hanafiAsrStarted = prayer == Prayer.Asr && hanafiAsr != null && !hanafiAsr.toInstant().isAfter(now),
-      )
+    rows = DayPeriod.entries.map { period ->
+      val window = lastNight.firstOrNull { it.period == period } ?: todayWindows.firstOrNull { it.period == period }
+      periodRow(period, window, now, schedule.settings.alertsFor(period))
     },
+    asr = AsrTimes(
+      selected = selectedAsr,
+      standard = if (selectedAsr == AsrMethod.Standard) today[Prayer.Asr] else schedule.otherAsr,
+      hanafi = if (selectedAsr == AsrMethod.Hanafi) today[Prayer.Asr] else schedule.otherAsr,
+    ),
+  )
+}
+
+private fun periodRow(period: DayPeriod, window: PeriodWindow?, now: Instant, alerts: PeriodAlerts): PeriodRow {
+  val active = window?.isActiveAt(now) == true
+  return PeriodRow(
+    period = period,
+    start = window?.start,
+    end = window?.end,
+    progress = window?.progressAt(now) ?: 0f,
+    isCurrent = active,
+    minutesLeft = if (active) Duration.between(now, window.end.toInstant()).plusSeconds(59).toMinutes() else null,
+    alerts = alerts,
   )
 }

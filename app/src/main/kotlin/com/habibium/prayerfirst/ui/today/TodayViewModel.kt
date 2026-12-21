@@ -2,7 +2,9 @@ package com.habibium.prayerfirst.ui.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.data.DayPeriod
+import com.habibium.prayerfirst.data.PeriodAlerts
 import com.habibium.prayerfirst.data.PrayerRepository
 import com.habibium.prayerfirst.data.SettingsRepository
 import com.habibium.prayerfirst.ui.common.minuteTicks
@@ -28,9 +30,11 @@ class TodayViewModel(
       .flowOn(Dispatchers.Default)
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState.Loading)
 
-  fun setNotificationEnabled(prayer: Prayer, enabled: Boolean) {
-    viewModelScope.launch {
-      settingsRepository.update { it.copy(notificationsEnabled = it.notificationsEnabled + (prayer to enabled)) }
-    }
+  fun setAlerts(period: DayPeriod, alerts: PeriodAlerts) {
+    viewModelScope.launch { settingsRepository.update { it.copy(alerts = it.alerts + (period to alerts)) } }
+  }
+
+  fun setAsrMethod(method: AsrMethod) {
+    viewModelScope.launch { settingsRepository.update { it.copy(asrMethod = method) } }
   }
 }

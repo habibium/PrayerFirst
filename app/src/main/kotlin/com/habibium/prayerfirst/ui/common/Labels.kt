@@ -11,7 +11,8 @@ import com.habibium.prayerfirst.core.HighLatitudeRule
 import com.habibium.prayerfirst.core.HijriDate
 import com.habibium.prayerfirst.core.IslamicEvent
 import com.habibium.prayerfirst.core.Prayer
-import com.habibium.prayerfirst.data.AsrSetting
+import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.data.DayPeriod
 
 @get:StringRes
 val Prayer.labelRes: Int
@@ -25,6 +26,10 @@ val Prayer.labelRes: Int
     Prayer.Isha -> R.string.prayer_isha
     Prayer.Midnight -> R.string.prayer_midnight
   }
+
+@get:StringRes
+val DayPeriod.labelRes: Int
+  get() = prayer?.labelRes ?: R.string.period_last_third
 
 @get:StringRes
 val IslamicEvent.labelRes: Int
@@ -68,19 +73,17 @@ val CalculationMethod.regionRes: Int
   }
 
 @get:StringRes
-val AsrSetting.labelRes: Int
+val AsrMethod.labelRes: Int
   get() = when (this) {
-    AsrSetting.Standard -> R.string.asr_standard
-    AsrSetting.Hanafi -> R.string.asr_hanafi
-    AsrSetting.Both -> R.string.asr_both
+    AsrMethod.Standard -> R.string.asr_standard
+    AsrMethod.Hanafi -> R.string.asr_hanafi
   }
 
 @get:StringRes
-val AsrSetting.summaryRes: Int
+val AsrMethod.summaryRes: Int
   get() = when (this) {
-    AsrSetting.Standard -> R.string.asr_standard_summary
-    AsrSetting.Hanafi -> R.string.asr_hanafi_summary
-    AsrSetting.Both -> R.string.asr_both_summary
+    AsrMethod.Standard -> R.string.asr_standard_summary
+    AsrMethod.Hanafi -> R.string.asr_hanafi_summary
   }
 
 @get:StringRes

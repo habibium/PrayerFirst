@@ -1,6 +1,8 @@
 package com.habibium.prayerfirst.ui.theme
 
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
@@ -107,3 +109,21 @@ internal val DarkColorScheme = darkColorScheme(
   onTertiaryFixed = Color(0xFF001E30),
   onTertiaryFixedVariant = Color(0xFF2C4A60),
 )
+
+/** Amber roles Material lacks, from the tonal palette of #B86E00; used for a period running low. */
+@Immutable
+data class WarningColors(val warning: Color, val warningContainer: Color, val onWarningContainer: Color)
+
+internal val LightWarningColors = WarningColors(
+  warning = Color(0xFF8B5000),
+  warningContainer = Color(0xFFFFDCBE),
+  onWarningContainer = Color(0xFF2C1600),
+)
+
+internal val DarkWarningColors = WarningColors(
+  warning = Color(0xFFFFB870),
+  warningContainer = Color(0xFF6A3C00),
+  onWarningContainer = Color(0xFFFFDCBE),
+)
+
+val LocalWarningColors = staticCompositionLocalOf { LightWarningColors }
