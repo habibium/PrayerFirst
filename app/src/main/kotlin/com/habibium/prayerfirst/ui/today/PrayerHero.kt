@@ -26,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +53,13 @@ import com.habibium.prayerfirst.core.Prayer
 
 /** Clock-timer style hero: next prayer inside a cookie shape, ringed by window progress. */
 @Composable
-fun PrayerHero(next: NextPrayer?, progress: Float, size: Dp, modifier: Modifier = Modifier) {
+fun PrayerHero(
+  next: NextPrayer?,
+  progress: Float,
+  size: Dp,
+  modifier: Modifier = Modifier,
+  heroColors: HeroColors = HeroColors.fromTheme(),
+) {
   val colors = MaterialTheme.colorScheme
   val animatedProgress by animateFloatAsState(
     targetValue = progress,
@@ -79,8 +87,8 @@ fun PrayerHero(next: NextPrayer?, progress: Float, size: Dp, modifier: Modifier 
     CircularWavyProgressIndicator(
       progress = { animatedProgress },
       modifier = Modifier.fillMaxSize(),
-      color = colors.primary,
-      trackColor = colors.surfaceContainerHighest,
+      color = heroColors.ring,
+      trackColor = heroColors.track,
       stroke = stroke,
       trackStroke = stroke,
       amplitude = { if (it in 0.02f..0.98f) 0.6f else 0f },
@@ -91,7 +99,7 @@ fun PrayerHero(next: NextPrayer?, progress: Float, size: Dp, modifier: Modifier 
       modifier = Modifier
         .fillMaxSize()
         .padding(26.dp * scale)
-        .background(colors.primaryContainer, MaterialShapes.Cookie12Sided.toShape()),
+        .background(heroColors.cookie, MaterialShapes.Cookie12Sided.toShape()),
       contentAlignment = Alignment.Center,
     ) {
       val enterSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -104,7 +112,7 @@ fun PrayerHero(next: NextPrayer?, progress: Float, size: Dp, modifier: Modifier 
         },
         label = "nextPrayer",
       ) { target ->
-        HeroText(target, scale)
+        HeroText(target, scale, heroColors.content)
       }
     }
   }
@@ -117,7 +125,7 @@ internal fun heroName(next: NextPrayer): String {
 }
 
 @Composable
-private fun HeroText(next: NextPrayer?, scale: Float) {
+private fun HeroText(next: NextPrayer?, scale: Float, content: Color) {
   val colors = MaterialTheme.colorScheme
   val formatters = LocalFormatters.current
   Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -125,7 +133,7 @@ private fun HeroText(next: NextPrayer?, scale: Float) {
       Text(
         text = stringResource(R.string.hero_no_upcoming),
         style = MaterialTheme.typography.titleLarge,
-        color = colors.onPrimaryContainer,
+        color = content,
         textAlign = TextAlign.Center,
       )
       return@Column
@@ -133,7 +141,7 @@ private fun HeroText(next: NextPrayer?, scale: Float) {
     Text(
       text = heroName(next),
       style = MaterialTheme.typography.titleLargeEmphasized.let { it.copy(fontSize = it.fontSize * scale.coerceAtLeast(0.75f)) },
-      color = colors.onPrimaryContainer,
+      color = content,
       textAlign = TextAlign.Center,
     )
     Text(
@@ -144,15 +152,34 @@ private fun HeroText(next: NextPrayer?, scale: Float) {
         fontSize = 60.sp * scale,
         lineHeight = 64.sp * scale,
       ),
-      color = colors.onPrimaryContainer,
+      color = content,
       maxLines = 1,
     )
     Text(
       text = countdownText(next.minutesUntil),
       style = MaterialTheme.typography.titleMedium.let { it.copy(fontSize = it.fontSize * scale.coerceAtLeast(0.8f)) },
-      color = colors.onPrimaryContainer.copy(alpha = 0.8f),
+      color = content.copy(alpha = 0.8f),
       textAlign = TextAlign.Center,
     )
+  }
+}
+
+/** [cookie] backs the text inside the ring; [content] is that text, and the compact hero's. */
+@Immutable
+data class HeroColors(val ring: Color, val track: Color, val cookie: Color, val content: Color) {
+  companion object {
+    @Composable
+    fun fromTheme(): HeroColors {
+      val colors = MaterialTheme.colorScheme
+      return HeroColors(colors.primary, colors.surfaceContainerHighest, colors.primaryContainer, colors.onPrimaryContainer)
+    }
+
+    /** Glassy white on a dark sky, ink on a bright one. */
+    fun onSky(dark: Boolean): HeroColors = if (dark) {
+      HeroColors(Color.White, Color.White.copy(alpha = 0.28f), Color(0xFF0E1736).copy(alpha = 0.55f), Color.White)
+    } else {
+      HeroColors(Color(0xFF1B2B48), Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.72f), Color(0xFF1B2B48))
+    }
   }
 }
 
@@ -161,7 +188,12 @@ private val HeroDesignSize = 300.dp
 
 /** A single line of hero for screens too short for the ring: glyph, name, time and countdown. */
 @Composable
-fun CompactHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifier) {
+fun CompactHero(
+  next: NextPrayer?,
+  progress: Float,
+  modifier: Modifier = Modifier,
+  heroColors: HeroColors = HeroColors.fromTheme(),
+) {
   val colors = MaterialTheme.colorScheme
   val formatters = LocalFormatters.current
   val animatedProgress by animateFloatAsState(progress, MaterialTheme.motionScheme.slowEffectsSpec(), label = "windowProgress")
@@ -176,12 +208,12 @@ fun CompactHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifie
       CircularWavyProgressIndicator(
         progress = { animatedProgress },
         modifier = Modifier.fillMaxSize(),
-        color = colors.primary,
-        trackColor = colors.surfaceContainerHighest,
+        color = heroColors.ring,
+        trackColor = heroColors.track,
         amplitude = { 0f },
       )
       val period = next?.prayer?.let { prayer -> DayPeriod.entries.firstOrNull { it.prayer == prayer } }
-      if (period != null) PeriodGlyph(period, colors.primary, size = 28.dp)
+      if (period != null) PeriodGlyph(period, heroColors.content, size = 28.dp)
     }
     Spacer(Modifier.width(16.dp))
     if (next == null) {
@@ -189,10 +221,11 @@ fun CompactHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifie
       return@Row
     }
     Column {
-      Text(heroName(next), style = MaterialTheme.typography.titleMediumEmphasized, color = colors.primary)
+      Text(heroName(next), style = MaterialTheme.typography.titleMediumEmphasized, color = heroColors.content)
       Text(
         text = formatters.time(next.time, markerSize = 18.sp),
         style = MaterialTheme.typography.headlineLarge.copy(fontFamily = GoogleSansFlexRounded, fontWeight = FontWeight.Medium),
+        color = heroColors.content,
         maxLines = 1,
       )
     }
@@ -200,7 +233,7 @@ fun CompactHero(next: NextPrayer?, progress: Float, modifier: Modifier = Modifie
     Text(
       text = countdownText(next.minutesUntil),
       style = MaterialTheme.typography.titleMedium,
-      color = colors.onSurfaceVariant,
+      color = heroColors.content.copy(alpha = 0.8f),
       textAlign = TextAlign.End,
       maxLines = 2,
     )
