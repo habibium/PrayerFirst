@@ -238,6 +238,23 @@
     <string name="onboarding_notifications_body">تلقَّ إشعارًا عند كل وقت صلاة. اضغط على أي صلاة في شاشة اليوم لتذكيرك قبل دخول وقتها أو قبل خروجه.</string>
 
     <!-- Calculation methods -->
+    <string name="method_override_title">حساب %1$s</string>
+    <string name="method_override_body">يُحسب وقت %1$s وحده بالطريقة التي تختارها هنا، وتبقى الصلوات الأخرى على الطريقة الافتراضية.</string>
+    <string name="method_same_as_default">نفس الطريقة الافتراضية</string>
+    <string name="method_default_detail">%1$s · %2$s</string>
+    <string name="method_rule_angle">الشمس تحت الأفق بـ%1$s°</string>
+    <string name="method_rule_minutes">بعد المغرب بـ%1$s دقيقة</string>
+    <string name="method_override_instead">بدلًا من %1$s</string>
+    <string name="method_follows_default">الطريقة الافتراضية</string>
+    <string name="settings_method_for">طريقة %1$s</string>
+    <string name="method_mwl_short">رابطة العالم الإسلامي</string>
+    <string name="method_isna_short">إسنا</string>
+    <string name="method_egypt_short">مصر</string>
+    <string name="method_makkah_short">أم القرى</string>
+    <string name="method_karachi_short">كراتشي</string>
+    <string name="method_france_short">فرنسا</string>
+    <string name="method_russia_short">روسيا</string>
+    <string name="method_singapore_short">سنغافورة</string>
     <string name="method_suggested">مقترحة</string>
     <string name="method_suggested_region">مقترحة لموقعك · %1$s</string>
     <string name="method_mwl">رابطة العالم الإسلامي</string>

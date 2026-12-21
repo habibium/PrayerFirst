@@ -101,4 +101,16 @@ class SettingsRepositoryTest {
     assertEquals(null, dataStore.data.first()[intPreferencesKey("pre_reminder_minutes")])
     assertEquals(stored, repository.current())
   }
+
+  @Test
+  fun methodOverridesRoundTripAndDropUnknownMethods() = runTest {
+    val dataStore = dataStore()
+    val repository = SettingsRepository(dataStore)
+    repository.update { it.copy(calculationMethod = CalculationMethod.Makkah, methodOverrides = mapOf(Prayer.Isha to CalculationMethod.Karachi)) }
+    assertEquals(mapOf(Prayer.Isha to CalculationMethod.Karachi), repository.current().methodOverrides)
+    dataStore.edit { it[stringPreferencesKey("method_override_Fajr")] = "Tehran" }
+    assertEquals(mapOf(Prayer.Isha to CalculationMethod.Karachi), repository.current().methodOverrides)
+    repository.update { it.copy(methodOverrides = emptyMap()) }
+    assertEquals(null, dataStore.data.first()[stringPreferencesKey("method_override_Isha")])
+  }
 }

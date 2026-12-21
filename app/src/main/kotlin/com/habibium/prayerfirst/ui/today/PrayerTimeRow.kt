@@ -38,6 +38,7 @@ import com.habibium.prayerfirst.ui.common.LocalFormatters
 import com.habibium.prayerfirst.ui.common.PeriodGlyph
 import com.habibium.prayerfirst.ui.common.durationText
 import com.habibium.prayerfirst.ui.common.labelRes
+import com.habibium.prayerfirst.ui.common.shortNameRes
 import com.habibium.prayerfirst.ui.theme.LocalWarningColors
 import com.habibium.prayerfirst.ui.theme.WarningColors
 
@@ -143,10 +144,11 @@ fun PeriodTimeRow(
         color = content,
         maxLines = 1,
       )
-      val school = row.asrMethod?.let { if (it == AsrMethod.Standard) R.string.asr_hint_standard else R.string.asr_hanafi }
-      if (school != null && height >= 52.dp) {
+      val note = row.asrMethod?.let { if (it == AsrMethod.Standard) R.string.asr_hint_standard else R.string.asr_hanafi }
+        ?: row.methodOverride?.shortNameRes
+      if (note != null && height >= 52.dp) {
         Text(
-          text = stringResource(school),
+          text = stringResource(note),
           style = MaterialTheme.typography.bodySmall,
           color = content.copy(alpha = 0.78f),
           maxLines = 1,

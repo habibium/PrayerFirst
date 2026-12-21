@@ -32,6 +32,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.habibium.prayerfirst.R
 import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.core.CalculationMethod
+import com.habibium.prayerfirst.core.Prayer
+import com.habibium.prayerfirst.ui.common.MethodOverrideDialog
+import com.habibium.prayerfirst.ui.common.RowIcon
+import com.habibium.prayerfirst.ui.common.methodRuleText
+import com.habibium.prayerfirst.ui.common.nameRes
+import com.habibium.prayerfirst.ui.common.shortNameRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import com.habibium.prayerfirst.data.DayPeriod
 import com.habibium.prayerfirst.data.PeriodAlerts
 import com.habibium.prayerfirst.data.UserSettings
@@ -54,8 +65,10 @@ import java.time.ZonedDateTime
 fun PeriodSheet(
   row: PeriodRow,
   asr: AsrTimes,
+  method: MethodChoice?,
   onAlertsChange: (DayPeriod, PeriodAlerts) -> Unit,
   onAsrMethodChange: (AsrMethod) -> Unit,
+  onMethodChange: (Prayer, CalculationMethod?) -> Unit,
   onDismiss: () -> Unit,
 ) {
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -70,6 +83,10 @@ fun PeriodSheet(
       if (row.period == DayPeriod.Asr) {
         SectionTitle(stringResource(R.string.asr_calculations))
         AsrChoices(asr, onAsrMethodChange)
+      }
+      if (method != null) {
+        SectionTitle(stringResource(R.string.settings_method))
+        MethodRow(method, onMethodChange)
       }
       SectionTitle(stringResource(R.string.settings_section_notifications))
       PeriodAlertOptions(row.period, row.alerts, row.start, row.end) { onAlertsChange(row.period, it) }
@@ -138,6 +155,42 @@ private fun AsrChoices(asr: AsrTimes, onSelect: (AsrMethod) -> Unit) {
         Text(stringResource(method.labelRes))
       }
     }
+  }
+}
+
+@Composable
+private fun MethodRow(choice: MethodChoice, onChange: (Prayer, CalculationMethod?) -> Unit) {
+  var picking by rememberSaveable { mutableStateOf(false) }
+  val method = choice.override ?: choice.defaultMethod
+  SegmentedListItem(
+    onClick = { picking = true },
+    shapes = segmentedShapes(0, 1),
+    colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    leadingContent = { RowIcon(R.drawable.ic_calculate) },
+    supportingContent = {
+      val origin = if (choice.override == null) {
+        stringResource(R.string.method_follows_default)
+      } else {
+        stringResource(R.string.method_override_instead, stringResource(choice.defaultMethod.shortNameRes))
+      }
+      Text(stringResource(R.string.method_default_detail, origin, methodRuleText(method, choice.prayer)))
+    },
+    trailingContent = { RowIcon(R.drawable.ic_chevron_right) },
+  ) {
+    Text(stringResource(method.nameRes))
+  }
+  if (picking) {
+    MethodOverrideDialog(
+      prayer = choice.prayer,
+      defaultMethod = choice.defaultMethod,
+      selected = choice.override,
+      times = choice.times,
+      onSelect = {
+        onChange(choice.prayer, it)
+        picking = false
+      },
+      onDismiss = { picking = false },
+    )
   }
 }
 

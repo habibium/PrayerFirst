@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.core.CalculationMethod
+import com.habibium.prayerfirst.core.Prayer
 import com.habibium.prayerfirst.data.DayPeriod
 import com.habibium.prayerfirst.data.PeriodAlerts
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,16 +73,17 @@ fun TodayScreen(onOpenSettings: () -> Unit, onSearchCity: () -> Unit) {
     state = state,
     onOpenSettings = onOpenSettings,
     onSearchCity = onSearchCity,
-    actions = remember(viewModel) { TodayActions(viewModel::setAlerts, viewModel::setAsrMethod) },
+    actions = remember(viewModel) { TodayActions(viewModel::setAlerts, viewModel::setAsrMethod, viewModel::setMethodOverride) },
   )
 }
 
 class TodayActions(
   val onAlertsChange: (DayPeriod, PeriodAlerts) -> Unit,
   val onAsrMethodChange: (AsrMethod) -> Unit,
+  val onMethodChange: (Prayer, CalculationMethod?) -> Unit,
 ) {
   companion object {
-    val None = TodayActions({ _, _ -> }, {})
+    val None = TodayActions({ _, _ -> }, {}, { _, _ -> })
   }
 }
 
@@ -200,8 +203,10 @@ private fun ReadyContent(state: TodayUiState.Ready, padding: PaddingValues, acti
     PeriodSheet(
       row = open,
       asr = state.asr,
+      method = state.methods[open.period],
       onAlertsChange = actions.onAlertsChange,
       onAsrMethodChange = actions.onAsrMethodChange,
+      onMethodChange = actions.onMethodChange,
       onDismiss = { openPeriod = null },
     )
   }

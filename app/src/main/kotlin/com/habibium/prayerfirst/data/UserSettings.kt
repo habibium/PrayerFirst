@@ -34,6 +34,8 @@ data class PeriodAlerts(val atStart: Boolean = false, val beforeStart: Int = 0, 
 data class UserSettings(
   val location: SavedLocation? = null,
   val calculationMethod: CalculationMethod = CalculationMethod.MWL,
+  /** Per-prayer methods for the prayers in [MethodDependentPrayers]; the rest follow [calculationMethod]. */
+  val methodOverrides: Map<Prayer, CalculationMethod> = emptyMap(),
   val asrMethod: AsrMethod = AsrMethod.Standard,
   val highLatitudeRule: HighLatitudeRule = HighLatitudeRule.NightMiddle,
   val adjustmentMinutes: Map<Prayer, Int> = emptyMap(),
@@ -45,6 +47,8 @@ data class UserSettings(
 ) {
   val calculationParams: CalculationParams
     get() = calculationMethod.params.copy(
+      fajr = methodFor(Prayer.Fajr).params.fajr,
+      isha = methodFor(Prayer.Isha).params.isha,
       asr = asrMethod,
       // Midnight marks the end of Isha's time: half the night from sunset to Fajr.
       midnight = MidnightMode.SunsetToFajr,
@@ -54,9 +58,18 @@ data class UserSettings(
 
   fun alertsFor(period: DayPeriod): PeriodAlerts = alerts[period] ?: PeriodAlerts()
 
+  fun methodFor(prayer: Prayer): CalculationMethod = methodOverrides[prayer] ?: calculationMethod
+
   companion object {
     val HijriAdjustmentRange = -2..2
+
+    /** Methods differ only in their Fajr angle and Isha rule; every other time is the same under all of them. */
+    val MethodDependentPrayers = listOf(Prayer.Fajr, Prayer.Isha)
     val DefaultAlerts: Map<DayPeriod, PeriodAlerts> = DayPeriod.entries.associateWith { PeriodAlerts(atStart = it.isObligatory) }
     val LeadMinuteOptions = listOf(0, 5, 10, 15, 30)
   }
 }
+
+/** [settings]' overrides with [prayer] set to [method]; null, or the default method itself, clears it. */
+fun methodOverridesWith(settings: UserSettings, prayer: Prayer, method: CalculationMethod?): Map<Prayer, CalculationMethod> =
+  if (method == null || method == settings.calculationMethod) settings.methodOverrides - prayer else settings.methodOverrides + (prayer to method)

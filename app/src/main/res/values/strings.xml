@@ -222,6 +222,23 @@
     <string name="onboarding_notifications_body">Get a notification at each prayer time. Tap any prayer on the Today screen to be reminded before it starts or before it ends.</string>
 
     <!-- Calculation methods -->
+    <string name="method_override_title">%1$s calculation</string>
+    <string name="method_override_body">Only %1$s follows the method you pick here. Every other prayer keeps the default.</string>
+    <string name="method_same_as_default">Same as default</string>
+    <string name="method_default_detail">%1$s · %2$s</string>
+    <string name="method_rule_angle">Sun %1$s° below the horizon</string>
+    <string name="method_rule_minutes">%1$s min after Maghrib</string>
+    <string name="method_override_instead">Instead of %1$s</string>
+    <string name="method_follows_default">Default method</string>
+    <string name="settings_method_for">%1$s method</string>
+    <string name="method_mwl_short">Muslim World League</string>
+    <string name="method_isna_short">ISNA</string>
+    <string name="method_egypt_short">Egypt</string>
+    <string name="method_makkah_short">Umm al-Qura</string>
+    <string name="method_karachi_short">Karachi</string>
+    <string name="method_france_short">France (UOIF)</string>
+    <string name="method_russia_short">Russia</string>
+    <string name="method_singapore_short">Singapore</string>
     <string name="method_suggested">Suggested</string>
     <string name="method_suggested_region">Suggested for your location · %1$s</string>
     <string name="method_mwl">Muslim World League</string>

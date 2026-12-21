@@ -3,6 +3,7 @@ package com.habibium.prayerfirst.ui.today
 import com.habibium.prayerfirst.core.Prayer
 import com.habibium.prayerfirst.core.PrayerTimes
 import com.habibium.prayerfirst.core.AsrMethod
+import com.habibium.prayerfirst.core.CalculationMethod
 import com.habibium.prayerfirst.data.DayPeriod
 import com.habibium.prayerfirst.data.DailySchedule
 import com.habibium.prayerfirst.data.LocationSource
@@ -111,5 +112,21 @@ class TodayUiStateTest {
     assertEquals(AsrMethod.Hanafi, hanafi.selected)
     assertEquals(at(15, 2), hanafi.hanafi?.toInstant())
     assertEquals(at(15, 49), hanafi.standard?.toInstant())
+  }
+
+  @Test
+  fun overriddenPrayersCarryTheirMethod() {
+    val settings = UserSettings(
+      location = location,
+      calculationMethod = CalculationMethod.Makkah,
+      methodOverrides = mapOf(Prayer.Isha to CalculationMethod.Karachi),
+    )
+    val methodTimes = mapOf(Prayer.Isha to CalculationMethod.entries.associateWith { at(18, 40).atZone(zone) })
+    val state = buildTodayState(schedule().copy(settings = settings, methodTimes = methodTimes), at(12, 0))
+    assertEquals(CalculationMethod.Karachi, state.row(DayPeriod.Isha).methodOverride)
+    assertEquals(null, state.row(DayPeriod.Fajr).methodOverride)
+    val isha = checkNotNull(state.methods[DayPeriod.Isha])
+    assertEquals(CalculationMethod.Makkah, isha.defaultMethod)
+    assertEquals(CalculationMethod.Karachi, isha.override)
   }
 }
