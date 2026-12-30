@@ -2,6 +2,15 @@
 
 Prayer times and Hijri calendar for Android, written in Kotlin with Jetpack Compose and Material 3 Expressive. Prayer times use the [PrayTimes.org](https://praytimes.org) v3.2 algorithm.
 
+It is free and open source, with no ads and no account. Prayer times are worked out on the phone, and the app does not even ask for access to the internet.
+
+<p>
+  <img src="docs/screenshots/today.webp" width="24%" alt="Today: time left until Maghrib and the times of all prayers">
+  <img src="docs/screenshots/sheet.webp" width="24%" alt="Notifications for one prayer: before it starts, when it starts and before it ends">
+  <img src="docs/screenshots/calendar.webp" width="24%" alt="Hijri calendar with Gregorian dates and upcoming events">
+  <img src="docs/screenshots/qibla.webp" width="24%" alt="Qibla compass">
+</p>
+
 ## Requirements
 
 - Android SDK with `platforms;android-37.2` and `build-tools;37.0.0`. Point Gradle at it with `sdk.dir=/path/to/Android/Sdk` in `local.properties` (gitignored), or set `ANDROID_HOME`.
@@ -47,3 +56,13 @@ baselineprofile   Macrobenchmark generator for the app's baseline and startup pr
 Dependencies are wired by hand in `AppContainer`, created lazily by `PrayerFirstApplication`. Reach it from any `Context` with `context.appContainer`.
 
 Versions live in `gradle/libs.versions.toml`.
+
+## License
+
+PrayerFirst is free software under the GNU General Public License, [version 3](LICENSE) or later.
+
+It includes work by others under their own licenses:
+
+- The prayer time algorithm is ported from [PrayTime](https://praytimes.org) by Hamid Zarrabi-Zadeh, [MIT](core/prayer/reference/LICENSE).
+- The city list comes from [GeoNames](https://www.geonames.org), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- The font is Google Sans Flex, [SIL Open Font License 1.1](app/src/main/res/raw/license_google_sans_flex.txt).
